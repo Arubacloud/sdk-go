@@ -7,6 +7,7 @@ type Client interface {
 	FromDatabase() DatabaseClient
 	FromMetric() MetricClient
 	FromNetwork() NetworkClient
+	FromNetworkV2() NetworkV2Client
 	FromProject() ProjectClient
 	FromSchedule() ScheduleClient
 	FromSecurity() SecurityClient
@@ -20,6 +21,7 @@ type clientImpl struct {
 	databaseClient  DatabaseClient
 	metricsClient   MetricClient
 	networkClient   NetworkClient
+	networkV2Client NetworkV2Client
 	projectClient   ProjectClient
 	scheduleClient  ScheduleClient
 	securityClient  SecurityClient
@@ -45,6 +47,9 @@ func (c *clientImpl) FromMetric() MetricClient {
 }
 func (c *clientImpl) FromNetwork() NetworkClient {
 	return c.networkClient
+}
+func (c *clientImpl) FromNetworkV2() NetworkV2Client {
+	return c.networkV2Client
 }
 func (c *clientImpl) FromProject() ProjectClient {
 	return c.projectClient

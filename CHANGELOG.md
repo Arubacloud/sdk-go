@@ -35,6 +35,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   provisioning dev or cost-sensitive clusters now have a direct SDK path.
   `HighlyAvailable()` is kept as an alias for `WithHA(true)` — no change to existing call sites. (#358)
 
+- **Network V2 (`Client.FromNetworkV2()`)** (`pkg/aruba`, `pkg/types`, `internal/clients/networkv2`) —
+  first cut of the Network V2 API (`Aruba.Network`, `api-version=2.0`), a resource family separate
+  from `FromNetwork()`: `VPCV2`, `SubnetV2`, `RouterV2`, `InternetGatewayV2`, `NetworkInterfaceV2`,
+  `SecurityGroupV2`, `SecurityRuleV2` (immutable: no `Update`), `ElasticIPV2`, `VPCPeeringV2`.
+  The nine resources share one generic low-level client and one generic adapter. New enums:
+  `GatewayMode`, `RouterEdition`, `ExternalNetworkKind`, `IPVersion`. Following the V2 contract,
+  no V2 resource carries `description`. Fields still open in the V2 design are not exposed yet:
+  `qosPolicy` (Elastic IP), writable `stateful` (Security Group), `remote.addressGroup` (rules),
+  IPv6 subnets. **Experimental**: the contract can change until the V2 API is released.
+
 ---
 
 ## [1.1.0] — 2026-09-01

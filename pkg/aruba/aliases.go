@@ -671,3 +671,38 @@ type VPNClientProtocol = types.VPNClientProtocol
 const (
 	VPNClientProtocolIKEv2 = types.VPNClientProtocolIKEv2 // IKEv2 (RFC 7296)
 )
+
+// ---- Network V2 ----
+
+// GatewayMode selects how a V2 subnet gateway is assigned.
+type GatewayMode = types.GatewayMode
+
+const (
+	GatewayModeAuto     = types.GatewayModeAuto     // server picks the first usable address
+	GatewayModeExplicit = types.GatewayModeExplicit // caller-supplied IP
+	GatewayModeNone     = types.GatewayModeNone     // isolated subnet, no default gateway
+)
+
+// RouterEdition is the edition of a V2 router (only Basic in the first release).
+type RouterEdition = types.RouterEdition
+
+const (
+	RouterEditionBasic    = types.RouterEditionBasic
+	RouterEditionAdvanced = types.RouterEditionAdvanced // rejected with 400 in the first release
+)
+
+// ExternalNetworkKind selects the external network of a V2 Internet Gateway.
+type ExternalNetworkKind = types.ExternalNetworkKind
+
+const (
+	ExternalNetworkKindPlatform  = types.ExternalNetworkKindPlatform
+	ExternalNetworkKindDedicated = types.ExternalNetworkKindDedicated
+)
+
+// IPVersion is the IP family of a V2 security rule.
+type IPVersion = types.IPVersion
+
+const (
+	IPVersionIPv4 = types.IPVersionIPv4
+	IPVersionIPv6 = types.IPVersionIPv6
+)

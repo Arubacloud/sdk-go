@@ -96,6 +96,7 @@ func buildClient(options *Options) (Client, error) {
 		databaseClient:  databaseClient,
 		metricsClient:   metricClient,
 		networkClient:   networkClient,
+		networkV2Client: buildNetworkV2Client(restClient),
 		projectClient:   projectClient,
 		scheduleClient:  scheduleClient,
 		securityClient:  securityClient,
@@ -487,6 +488,23 @@ func buildAlertsClient(restClient *restclient.Client) (AlertsClient, error) {
 
 func buildMetricsClient(restClient *restclient.Client) (MetricsClient, error) {
 	return newMetricsClientAdapter(restClient), nil
+}
+
+//
+// Network V2 domain clients
+
+func buildNetworkV2Client(restClient *restclient.Client) NetworkV2Client {
+	return &networkV2ClientImpl{
+		vpcs:              newVPCsV2Adapter(restClient),
+		subnets:           newSubnetsV2Adapter(restClient),
+		routers:           newRoutersV2Adapter(restClient),
+		internetGateways:  newInternetGatewaysV2Adapter(restClient),
+		networkInterfaces: newNetworkInterfacesV2Adapter(restClient),
+		securityGroups:    newSecurityGroupsV2Adapter(restClient),
+		securityRules:     newSecurityRulesV2Adapter(restClient),
+		elasticIPs:        newElasticIPsV2Adapter(restClient),
+		vpcPeerings:       newVPCPeeringsV2Adapter(restClient),
+	}
 }
 
 //
