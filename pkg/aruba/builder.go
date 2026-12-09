@@ -90,17 +90,18 @@ func buildClient(options *Options) (Client, error) {
 	}
 
 	return &clientImpl{
-		auditClient:     auditClient,
-		computeClient:   computeClient,
-		containerClient: containerClient,
-		databaseClient:  databaseClient,
-		metricsClient:   metricClient,
-		networkClient:   networkClient,
-		networkV2Client: buildNetworkV2Client(restClient),
-		projectClient:   projectClient,
-		scheduleClient:  scheduleClient,
-		securityClient:  securityClient,
-		storageClient:   storageClient,
+		auditClient:       auditClient,
+		computeClient:     computeClient,
+		containerClient:   containerClient,
+		databaseClient:    databaseClient,
+		metricsClient:     metricClient,
+		networkClient:     networkClient,
+		networkV2Client:   buildNetworkV2Client(restClient),
+		containerV2Client: buildContainerV2Client(restClient),
+		projectClient:     projectClient,
+		scheduleClient:    scheduleClient,
+		securityClient:    securityClient,
+		storageClient:     storageClient,
 	}, nil
 }
 

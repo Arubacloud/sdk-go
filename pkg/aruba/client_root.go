@@ -4,6 +4,7 @@ type Client interface {
 	FromAudit() AuditClient
 	FromCompute() ComputeClient
 	FromContainer() ContainerClient
+	FromContainerV2() ContainerV2Client
 	FromDatabase() DatabaseClient
 	FromMetric() MetricClient
 	FromNetwork() NetworkClient
@@ -15,17 +16,18 @@ type Client interface {
 }
 
 type clientImpl struct {
-	auditClient     AuditClient
-	computeClient   ComputeClient
-	containerClient ContainerClient
-	databaseClient  DatabaseClient
-	metricsClient   MetricClient
-	networkClient   NetworkClient
-	networkV2Client NetworkV2Client
-	projectClient   ProjectClient
-	scheduleClient  ScheduleClient
-	securityClient  SecurityClient
-	storageClient   StorageClient
+	auditClient       AuditClient
+	computeClient     ComputeClient
+	containerClient   ContainerClient
+	containerV2Client ContainerV2Client
+	databaseClient    DatabaseClient
+	metricsClient     MetricClient
+	networkClient     NetworkClient
+	networkV2Client   NetworkV2Client
+	projectClient     ProjectClient
+	scheduleClient    ScheduleClient
+	securityClient    SecurityClient
+	storageClient     StorageClient
 }
 
 var _ Client = (*clientImpl)(nil)
@@ -38,6 +40,9 @@ func (c *clientImpl) FromCompute() ComputeClient {
 }
 func (c *clientImpl) FromContainer() ContainerClient {
 	return c.containerClient
+}
+func (c *clientImpl) FromContainerV2() ContainerV2Client {
+	return c.containerV2Client
 }
 func (c *clientImpl) FromDatabase() DatabaseClient {
 	return c.databaseClient

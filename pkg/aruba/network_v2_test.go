@@ -56,7 +56,9 @@ func (f *fakeNetworkV2) handle(w http.ResponseWriter, r *http.Request) {
 	var body map[string]any
 	if b, _ := io.ReadAll(r.Body); len(b) > 0 {
 		_ = json.Unmarshal(b, &body)
-		f.bodies[r.Method+" "+r.URL.Path] = body
+		var sent map[string]any // untouched copy of the request body
+		_ = json.Unmarshal(b, &sent)
+		f.bodies[r.Method+" "+r.URL.Path] = sent
 	}
 	path := r.URL.Path
 	switch r.Method {
@@ -74,6 +76,9 @@ func (f *fakeNetworkV2) handle(w http.ResponseWriter, r *http.Request) {
 			if props["association"] != nil {
 				state = "InUse"
 			}
+		}
+		if strings.HasSuffix(path, "/kaas") {
+			kaasResponseShape(body["properties"].(map[string]any), nil)
 		}
 		body["status"] = map[string]any{"state": state}
 		f.items[uri] = body
@@ -102,7 +107,11 @@ func (f *fakeNetworkV2) handle(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusNotFound)
 			return
 		}
-		it["properties"] = body["properties"]
+		props := body["properties"].(map[string]any)
+		if strings.Contains(path, "/kaas/") {
+			kaasResponseShape(props, it["properties"].(map[string]any))
+		}
+		it["properties"] = props
 		it["metadata"].(map[string]any)["tags"] = body["metadata"].(map[string]any)["tags"]
 		_ = json.NewEncoder(w).Encode(it)
 	case http.MethodDelete:
@@ -296,4 +305,29 @@ func TestNetworkV2_SetterErrors(t *testing.T) {
 	if !errors.As(err, &he) || he.StatusCode != http.StatusNotFound {
 		t.Errorf("Get missing = %v", err)
 	}
+}
+
+// kaasResponseShape turns a KaaS 2.0 request body into the response shape:
+// node pool instance/dataCenter become objects, the VPC is derived from the
+// load balancer subnet, network and podCidr are kept from prev on Update.
+func kaasResponseShape(props, prev map[string]any) {
+	if pools, ok := props["nodePools"].([]any); ok {
+		for _, p := range pools {
+			np := p.(map[string]any)
+			np["instance"] = map[string]any{"name": np["instance"]}
+			np["dataCenter"] = map[string]any{"code": np["dataCenter"]}
+		}
+	}
+	if prev != nil {
+		for _, k := range []string{"network", "vpc", "podcidr", "preset"} {
+			props[k] = prev[k]
+		}
+		return
+	}
+	nw := props["network"].(map[string]any)
+	sub := nw["subnet"].(map[string]any)["uri"].(string)
+	props["vpc"] = map[string]any{"uri": sub[:strings.Index(sub, "/subnets/")]}
+	nw["nodeCidr"].(map[string]any)["address"] = "10.20.64.0/22"
+	props["podcidr"] = map[string]any{"address": props["podCidr"]}
+	delete(props, "podCidr")
 }

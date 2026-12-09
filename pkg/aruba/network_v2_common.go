@@ -187,9 +187,18 @@ type networkV2Adapter[W networkV2Wrapper[Req, Resp], Req any, Resp any, L listPa
 func newNetworkV2Adapter[W networkV2Wrapper[Req, Resp], Req any, Resp any, L listPayload](
 	rest *restclient.Client, kind, parentSetter string, segments []string, newW func() W, values func(*L) []Resp,
 ) *networkV2Adapter[W, Req, Resp, L] {
+	return newV2AdapterIn[W, Req, Resp, L](rest, networkv2.ProviderPrefix, kind, parentSetter, segments, newW, values)
+}
+
+// newV2AdapterIn builds the same adapter under another provider namespace:
+// the 2.0 APIs of the services that consume Network V2 (Aruba.Container,
+// Aruba.Database, Aruba.Compute) have the same {metadata, properties} shape.
+func newV2AdapterIn[W networkV2Wrapper[Req, Resp], Req any, Resp any, L listPayload](
+	rest *restclient.Client, prefix, kind, parentSetter string, segments []string, newW func() W, values func(*L) []Resp,
+) *networkV2Adapter[W, Req, Resp, L] {
 	a := &networkV2Adapter[W, Req, Resp, L]{rest: rest, kind: kind, segments: segments, parentSet: parentSetter, newW: newW, values: values}
 	if rest != nil {
-		a.low = networkv2.NewResourceClient[Req, Resp, L](rest, kind, segments)
+		a.low = networkv2.NewResourceClientIn[Req, Resp, L](rest, prefix, kind, segments)
 	}
 	return a
 }

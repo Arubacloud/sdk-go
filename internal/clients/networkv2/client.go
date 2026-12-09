@@ -23,13 +23,23 @@ import (
 // [projectID, vpcID, subnetID].
 type ResourceClient[Req any, Resp any, L any] struct {
 	client   *restclient.Client
+	prefix   string
 	kind     string
 	segments []string
 }
 
-// NewResourceClient builds a ResourceClient for the given collection chain.
+// NewResourceClient builds a ResourceClient for the given collection chain
+// under Aruba.Network.
 func NewResourceClient[Req any, Resp any, L any](client *restclient.Client, kind string, segments []string) *ResourceClient[Req, Resp, L] {
-	return &ResourceClient[Req, Resp, L]{client: client, kind: kind, segments: segments}
+	return NewResourceClientIn[Req, Resp, L](client, ProviderPrefix, kind, segments)
+}
+
+// NewResourceClientIn builds a ResourceClient under another provider
+// namespace (prefix is a format string with the project ID, e.g.
+// "/projects/%s/providers/Aruba.Container"). The 2.0 APIs of the services that
+// consume Network V2 share the same shape and api-version.
+func NewResourceClientIn[Req any, Resp any, L any](client *restclient.Client, prefix, kind string, segments []string) *ResourceClient[Req, Resp, L] {
+	return &ResourceClient[Req, Resp, L]{client: client, prefix: prefix, kind: kind, segments: segments}
 }
 
 // Segments returns the collection chain of the resource.
@@ -45,7 +55,7 @@ func (c *ResourceClient[Req, Resp, L]) collectionPath(parentIDs []string) (strin
 		return "", err
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, ProviderPrefix, parentIDs[0])
+	fmt.Fprintf(&b, c.prefix, parentIDs[0])
 	for i, seg := range c.segments {
 		b.WriteString("/")
 		b.WriteString(seg)
