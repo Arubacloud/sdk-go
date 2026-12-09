@@ -80,6 +80,9 @@ func (f *fakeNetworkV2) handle(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(path, "/kaas") {
 			kaasResponseShape(body["properties"].(map[string]any), nil)
 		}
+		if strings.HasSuffix(path, "/registries") {
+			registryResponseShape(body["properties"].(map[string]any), nil)
+		}
 		body["status"] = map[string]any{"state": state}
 		f.items[uri] = body
 		w.WriteHeader(http.StatusAccepted)
@@ -110,6 +113,9 @@ func (f *fakeNetworkV2) handle(w http.ResponseWriter, r *http.Request) {
 		props := body["properties"].(map[string]any)
 		if strings.Contains(path, "/kaas/") {
 			kaasResponseShape(props, it["properties"].(map[string]any))
+		}
+		if strings.Contains(path, "/registries/") {
+			registryResponseShape(props, it["properties"].(map[string]any))
 		}
 		it["properties"] = props
 		it["metadata"].(map[string]any)["tags"] = body["metadata"].(map[string]any)["tags"]
@@ -330,4 +336,21 @@ func kaasResponseShape(props, prev map[string]any) {
 	nw["nodeCidr"].(map[string]any)["address"] = "10.20.64.0/22"
 	props["podcidr"] = map[string]any{"address": props["podCidr"]}
 	delete(props, "podCidr")
+}
+
+// registryResponseShape turns a Registry 2.0 request body into the response
+// shape: the VPC is derived from the subnet, the create-only references are
+// kept from prev on Update.
+func registryResponseShape(props, prev map[string]any) {
+	if prev != nil {
+		for _, k := range []string{"subnet", "securityGroup", "blockStorage", "adminUser", "vpc"} {
+			props[k] = prev[k]
+		}
+		return
+	}
+	if sn, ok := props["subnet"].(map[string]any); ok {
+		uri := sn["uri"].(string)
+		props["vpc"] = map[string]any{"uri": uri[:strings.Index(uri, "/subnets/")]}
+	}
+	props["networkInterface"] = map[string]any{"uri": "/projects/p1/providers/Aruba.Network/networkInterfaces/nic-reg", "privateIp": "10.20.40.21"}
 }

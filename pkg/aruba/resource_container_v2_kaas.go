@@ -13,15 +13,18 @@ import (
 // resources of FromContainer() keep referencing Network V1.
 type ContainerV2Client interface {
 	KaaS() KaaSV2Client
+	Registry() RegistryV2Client
 }
 
 type containerV2ClientImpl struct {
-	kaas KaaSV2Client
+	kaas     KaaSV2Client
+	registry RegistryV2Client
 }
 
 var _ ContainerV2Client = (*containerV2ClientImpl)(nil)
 
-func (c *containerV2ClientImpl) KaaS() KaaSV2Client { return c.kaas }
+func (c *containerV2ClientImpl) KaaS() KaaSV2Client         { return c.kaas }
+func (c *containerV2ClientImpl) Registry() RegistryV2Client { return c.registry }
 
 type KaaSV2Client interface {
 	crudV2Client[*KaaSV2]
@@ -70,7 +73,7 @@ func buildContainerV2Client(rest *restclient.Client) ContainerV2Client {
 	if rest != nil {
 		k.download = container.NewKaaSClientImpl(rest).DownloadKubeconfig
 	}
-	return &containerV2ClientImpl{kaas: k}
+	return &containerV2ClientImpl{kaas: k, registry: newRegistryV2Adapter(rest)}
 }
 
 // ---- Wrapper ----

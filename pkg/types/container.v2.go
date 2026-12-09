@@ -85,3 +85,60 @@ type KaaSV2ListResponse struct {
 	ListResponse
 	Values []KaaSV2Response `json:"values"`
 }
+
+// ---- Container Registry ----
+
+// RegistryV2PropertiesRequest serves both Create and Update. On Create the
+// network references are existing Network V2 resources: Subnet (its VPC is
+// the VPC of the registry), SecurityGroup (project scoped) and, optionally,
+// PublicIP (a free Elastic IP). On Update only BillingPlan, PublicIP and Size
+// are accepted: PublicIP omitted removes the Elastic IP, and an Elastic IP
+// cannot be replaced by another one.
+type RegistryV2PropertiesRequest struct {
+	Preset        *bool                    `json:"preset,omitempty"`
+	Subnet        *ReferenceResourceCommon `json:"subnet,omitempty"`
+	SecurityGroup *ReferenceResourceCommon `json:"securityGroup,omitempty"`
+	PublicIP      *ReferenceResourceCommon `json:"publicIp,omitempty"`
+	BlockStorage  *ReferenceResourceCommon `json:"blockStorage,omitempty"`
+	BillingPlan   *BillingPlanCommon       `json:"billingPlan,omitempty"`
+	AdminUser     *UserCredentialCommon    `json:"adminUser,omitempty"`
+	Size          *string                  `json:"size,omitempty"`
+}
+
+type RegistryV2Request struct {
+	Metadata   RegionalResourceMetadataRequest `json:"metadata"`
+	Properties RegistryV2PropertiesRequest     `json:"properties"`
+}
+
+// RegistryV2NetworkInterfaceResponse is the network interface of the
+// registry on its subnet (read-only, may be absent).
+type RegistryV2NetworkInterfaceResponse struct {
+	URI       *string `json:"uri,omitempty"`
+	PrivateIP *string `json:"privateIp,omitempty"`
+}
+
+type RegistryV2PropertiesResponse struct {
+	LinkedResources  []LinkedResourceCommon              `json:"linkedResources,omitempty"`
+	Preset           bool                                `json:"preset"`
+	VPC              *ReferenceResourceResponse          `json:"vpc,omitempty"`
+	Subnet           *ReferenceResourceResponse          `json:"subnet,omitempty"`
+	SecurityGroup    *ReferenceResourceResponse          `json:"securityGroup,omitempty"`
+	PublicIP         *ReferenceResourceResponse          `json:"publicIp,omitempty"`
+	BlockStorage     *ReferenceResourceResponse          `json:"blockStorage,omitempty"`
+	NetworkInterface *RegistryV2NetworkInterfaceResponse `json:"networkInterface,omitempty"`
+	BillingPlan      *BillingPlanCommon                  `json:"billingPlan,omitempty"`
+	AdminUser        *UserCredentialCommon               `json:"adminUser,omitempty"`
+	Size             *string                             `json:"size,omitempty"`
+}
+
+type RegistryV2Response struct {
+	Metadata   ResourceMetadataResponse       `json:"metadata"`
+	Properties RegistryV2PropertiesResponse   `json:"properties"`
+	Data       *ContainerRegistryDataResponse `json:"data,omitempty"`
+	Status     ResourceStatusResponse         `json:"status,omitempty"`
+}
+
+type RegistryV2ListResponse struct {
+	ListResponse
+	Values []RegistryV2Response `json:"values"`
+}
