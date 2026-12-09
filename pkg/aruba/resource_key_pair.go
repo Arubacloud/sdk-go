@@ -167,8 +167,11 @@ type keyPairLowLevelClient interface {
 // typed wire structs). Translates KeyPair ↔ types.KeyPairRequest/Response and
 // surfaces HTTP errors as *aruba.HTTPError.
 type keyPairsClientAdapter struct {
-	low  keyPairLowLevelClient
-	rest *restclient.Client
+	// defaults are applied before the call options (api-version 2.0 for
+	// FromComputeV2), also by the refresh installed on the wrappers.
+	defaults []CallOption
+	low      keyPairLowLevelClient
+	rest     *restclient.Client
 }
 
 var _ KeyPairsClient = (*keyPairsClientAdapter)(nil)
@@ -182,6 +185,7 @@ func newKeyPairsClientAdapter(rest *restclient.Client) *keyPairsClientAdapter {
 
 // Create posts a new KeyPair to the API and hydrates the wrapper from the response.
 func (a *keyPairsClientAdapter) Create(ctx context.Context, kp *KeyPair, opts ...CallOption) (*KeyPair, error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	if err := kp.Err(); err != nil {
 		return kp, err
 	}
@@ -216,6 +220,7 @@ func (a *keyPairsClientAdapter) Create(ctx context.Context, kp *KeyPair, opts ..
 
 // Get fetches a KeyPair by Ref and returns a freshly hydrated wrapper.
 func (a *keyPairsClientAdapter) Get(ctx context.Context, ref Ref, opts ...CallOption) (*KeyPair, error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, keyPairID, err := keyPairIDsFromRef(ref)
 	if err != nil {
 		return nil, err
@@ -252,6 +257,7 @@ func (a *keyPairsClientAdapter) Get(ctx context.Context, ref Ref, opts ...CallOp
 
 // Delete removes the KeyPair identified by Ref.
 func (a *keyPairsClientAdapter) Delete(ctx context.Context, ref Ref, opts ...CallOption) error {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, keyPairID, err := keyPairIDsFromRef(ref)
 	if err != nil {
 		return err
@@ -270,6 +276,7 @@ func (a *keyPairsClientAdapter) Delete(ctx context.Context, ref Ref, opts ...Cal
 
 // List returns a paginated list of KeyPair in the given parent scope.
 func (a *keyPairsClientAdapter) List(ctx context.Context, project Ref, opts ...CallOption) (*List[*KeyPair], error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, err := projectIDFromRef(project)
 	if err != nil {
 		return nil, err

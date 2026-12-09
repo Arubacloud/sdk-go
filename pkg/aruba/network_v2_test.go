@@ -90,6 +90,9 @@ func (f *fakeNetworkV2) handle(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(path, "/dbaas") {
 			dbaasResponseShape(body["properties"].(map[string]any))
 		}
+		if strings.HasSuffix(path, "/cloudServers") {
+			cloudServerResponseShape(body["properties"].(map[string]any))
+		}
 		body["status"] = map[string]any{"state": state}
 		f.items[uri] = body
 		w.WriteHeader(http.StatusAccepted)
@@ -126,6 +129,9 @@ func (f *fakeNetworkV2) handle(w http.ResponseWriter, r *http.Request) {
 		}
 		if strings.Contains(path, "/dbaas/") {
 			dbaasResponseShape(props)
+		}
+		if strings.Contains(path, "/cloudServers/") {
+			cloudServerResponseShape(props)
 		}
 		it["properties"] = props
 		it["metadata"].(map[string]any)["tags"] = body["metadata"].(map[string]any)["tags"]
@@ -379,4 +385,20 @@ func dbaasResponseShape(props map[string]any) {
 		"subnet": map[string]any{"uri": subnet}, "securityGroup": map[string]any{"uri": nw["securityGroupUri"]}, "networkInterfaces": nics}
 	props["engine"] = map[string]any{"id": props["engine"].(map[string]any)["id"], "type": "MySQL"}
 	props["privateIpAddress"] = "10.20.50.10"
+}
+
+// cloudServerResponseShape turns a Cloud Server 2.0 request body into the
+// response shape: flavor object, VPC and private IP derived from the
+// interfaces (all in vpcs/v1 here), userData never returned.
+func cloudServerResponseShape(props map[string]any) {
+	props["flavor"] = map[string]any{"name": props["flavorName"]}
+	delete(props, "flavorName")
+	delete(props, "userData")
+	props["vpc"] = map[string]any{"uri": "/projects/p1/providers/Aruba.Network/vpcs/v1"}
+	if nics, ok := props["networkInterfaces"].([]any); ok && len(nics) > 0 {
+		props["privateIp"] = "10.20.60.10"
+		for i, n := range nics {
+			n.(map[string]any)["ips"] = []any{fmt.Sprintf("10.20.60.%d", 10+i)}
+		}
+	}
 }

@@ -99,6 +99,7 @@ func buildClient(options *Options) (Client, error) {
 		networkV2Client:   buildNetworkV2Client(restClient),
 		containerV2Client: buildContainerV2Client(restClient),
 		databaseV2Client:  buildDatabaseV2Client(restClient),
+		computeV2Client:   buildComputeV2Client(restClient),
 		projectClient:     projectClient,
 		scheduleClient:    scheduleClient,
 		securityClient:    securityClient,
