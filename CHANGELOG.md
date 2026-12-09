@@ -35,6 +35,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   provisioning dev or cost-sensitive clusters now have a direct SDK path.
   `HighlyAvailable()` is kept as an alias for `WithHA(true)` — no change to existing call sites. (#358)
 
+- **`StatusCode(err)`, `IsNotFound(err)` and `IsConflict(err)`** (`pkg/aruba`) — helpers on top of
+  `*HTTPError` that look through wrapped errors (`errors.As`): `StatusCode` returns the HTTP status
+  or `0` for non-HTTP errors, `IsNotFound` reports a 404, and `IsConflict` reports a 409, 412 or
+  423 (the current state of the resource prevents the request; retrying later may succeed).
+  `WaitUntilGone` now uses `IsNotFound`.
+
 ---
 
 ## [1.1.0] — 2026-09-01
