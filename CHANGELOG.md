@@ -35,6 +35,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   provisioning dev or cost-sensitive clusters now have a direct SDK path.
   `HighlyAvailable()` is kept as an alias for `WithHA(true)` — no change to existing call sites. (#358)
 
+- **`Options.WithTimeout(d)`** (`pkg/aruba`) — sets the maximum duration of every API request
+  (`http.Client.Timeout`). Without it, the SDK uses `http.DefaultClient`, which has no timeout, so a
+  stalled connection is bounded only by the request context; until now the only way to set a
+  timeout was to inject a whole `*http.Client` with `WithCustomHTTPClient`. When both are used, the
+  timeout is applied to a copy of the injected client (the caller's client and
+  `http.DefaultClient` are never modified). A negative value is rejected by option validation.
+
 ---
 
 ## [1.1.0] — 2026-09-01

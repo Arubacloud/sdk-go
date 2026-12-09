@@ -249,6 +249,14 @@ can be attributed to the SDK version. By default the header value is <code>sdk-g
       identity instead of (or in addition to) the raw SDK version. Example:
       <code>WithUserAgent("acloud-cli@1.0.0")</code>.</td>
     </tr>
+    <tr>
+      <td><code>WithTimeout(d)</code></td>
+      <td>Sets the maximum duration of every API request, including reading the response body
+      (<code>http.Client.Timeout</code>).</td>
+      <td>The default is no timeout: requests are bounded only by the deadline of their
+      <code>context.Context</code>. With <code>WithCustomHTTPClient</code>, the timeout is applied to a copy of
+      the injected client, which is left unchanged. Example: <code>WithTimeout(60 * time.Second)</code>.</td>
+    </tr>
   </tbody>
 </table>
 
