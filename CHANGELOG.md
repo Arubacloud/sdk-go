@@ -35,6 +35,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   provisioning dev or cost-sensitive clusters now have a direct SDK path.
   `HighlyAvailable()` is kept as an alias for `WithHA(true)` — no change to existing call sites. (#358)
 
+### Fixed
+
+- **Validation errors lost for some API error bodies** (`pkg/types`, `pkg/aruba`) — depending on
+  the service, the `errors` member of an error body is a list of `{"field","message"}`, a list of
+  `{"fieldName","errorMessage"}` or an ASP.NET-style map `{"Name":["message", ...]}`. Only the
+  first shape was decoded: the second produced empty entries, and the map made the whole
+  `ErrorResponse` fail to unmarshal, so `HTTPError.ErrResp` was `nil` and the title, detail and
+  trace id were lost as well.
+  Fix: `ValidationError` accepts both key sets, `ErrorResponse` normalises the list and map shapes
+  into `Errors` (map entries sorted by field name), and an unrecognised shape no longer fails the
+  decoding (it is kept in `Extensions["errors"]`).
+- **`HTTPError.Error()` hides the cause of validation errors** (`pkg/aruba`) — the message only
+  carried the status, title and detail, e.g. `HTTP 400: One or more validation errors occurred.`
+  It now also includes the field-level errors and the trace id
+  (`... [Name: length must be maximum 50] (traceId 00-...)`) and, when the body could not be
+  parsed, a truncated excerpt of the raw body.
+
 ---
 
 ## [1.1.0] — 2026-09-01
