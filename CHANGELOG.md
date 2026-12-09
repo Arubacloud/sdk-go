@@ -35,6 +35,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   provisioning dev or cost-sensitive clusters now have a direct SDK path.
   `HighlyAvailable()` is kept as an alias for `WithHA(true)` — no change to existing call sites. (#358)
 
+- **`ProjectRef`, `CloudServerRef`, `KeyPairRef`, `BlockStorageRef` and `SnapshotRef`** (`pkg/aruba`) —
+  `Ref` constructors from IDs, completing the existing `VPCRef`, `SubnetRef`, `ElasticIPRef`, … set.
+  Callers no longer need to format these URIs by hand with `aruba.URI(fmt.Sprintf(...))`.
+- **`IDFromURI(uri, resourceType)`** (`pkg/aruba`) — returns the ID that follows a collection
+  segment in a resource URI (e.g. `aruba.IDFromURI(cs.BootVolume(), "blockStorages")`), for the
+  references that the API returns as URIs (`CloudServer.BootVolume()`, `CloudServer.VPC()`,
+  `ElasticIP.AssociatedResourceURI()`, `BlockStorage.LinkedResources()`, …). It reuses the URI
+  parsing already used internally to resolve `Ref`s.
+
 ---
 
 ## [1.1.0] — 2026-09-01
