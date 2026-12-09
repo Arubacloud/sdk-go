@@ -83,6 +83,9 @@ func (f *fakeNetworkV2) handle(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(path, "/registries") {
 			registryResponseShape(body["properties"].(map[string]any), nil)
 		}
+		if strings.HasSuffix(path, "/dbaas") {
+			dbaasResponseShape(body["properties"].(map[string]any))
+		}
 		body["status"] = map[string]any{"state": state}
 		f.items[uri] = body
 		w.WriteHeader(http.StatusAccepted)
@@ -116,6 +119,9 @@ func (f *fakeNetworkV2) handle(w http.ResponseWriter, r *http.Request) {
 		}
 		if strings.Contains(path, "/registries/") {
 			registryResponseShape(props, it["properties"].(map[string]any))
+		}
+		if strings.Contains(path, "/dbaas/") {
+			dbaasResponseShape(props)
 		}
 		it["properties"] = props
 		it["metadata"].(map[string]any)["tags"] = body["metadata"].(map[string]any)["tags"]
@@ -353,4 +359,20 @@ func registryResponseShape(props, prev map[string]any) {
 		props["vpc"] = map[string]any{"uri": uri[:strings.Index(uri, "/subnets/")]}
 	}
 	props["networkInterface"] = map[string]any{"uri": "/projects/p1/providers/Aruba.Network/networkInterfaces/nic-reg", "privateIp": "10.20.40.21"}
+}
+
+// dbaasResponseShape turns a DBaaS 2.0 request body into the response shape:
+// networking with references, derived VPC and one interface per entry.
+func dbaasResponseShape(props map[string]any) {
+	nw := props["networking"].(map[string]any)
+	subnet := nw["subnetUri"].(string)
+	var nics []any
+	for i, x := range nw["networkInterfaces"].([]any) {
+		nics = append(nics, map[string]any{"uri": fmt.Sprintf("/nic%d", i), "privateIp": fmt.Sprintf("10.20.50.%d", 10+i),
+			"elasticIp": map[string]any{"uri": x.(map[string]any)["elasticIpUri"]}})
+	}
+	props["networking"] = map[string]any{"vpc": map[string]any{"uri": subnet[:strings.Index(subnet, "/subnets/")]},
+		"subnet": map[string]any{"uri": subnet}, "securityGroup": map[string]any{"uri": nw["securityGroupUri"]}, "networkInterfaces": nics}
+	props["engine"] = map[string]any{"id": props["engine"].(map[string]any)["id"], "type": "MySQL"}
+	props["privateIpAddress"] = "10.20.50.10"
 }

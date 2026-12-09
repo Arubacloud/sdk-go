@@ -5,6 +5,7 @@ type Client interface {
 	FromCompute() ComputeClient
 	FromContainer() ContainerClient
 	FromContainerV2() ContainerV2Client
+	FromDatabaseV2() DatabaseV2Client
 	FromDatabase() DatabaseClient
 	FromMetric() MetricClient
 	FromNetwork() NetworkClient
@@ -21,6 +22,7 @@ type clientImpl struct {
 	containerClient   ContainerClient
 	containerV2Client ContainerV2Client
 	databaseClient    DatabaseClient
+	databaseV2Client  DatabaseV2Client
 	metricsClient     MetricClient
 	networkClient     NetworkClient
 	networkV2Client   NetworkV2Client
@@ -43,6 +45,9 @@ func (c *clientImpl) FromContainer() ContainerClient {
 }
 func (c *clientImpl) FromContainerV2() ContainerV2Client {
 	return c.containerV2Client
+}
+func (c *clientImpl) FromDatabaseV2() DatabaseV2Client {
+	return c.databaseV2Client
 }
 func (c *clientImpl) FromDatabase() DatabaseClient {
 	return c.databaseClient
