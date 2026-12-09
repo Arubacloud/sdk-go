@@ -35,6 +35,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   provisioning dev or cost-sensitive clusters now have a direct SDK path.
   `HighlyAvailable()` is kept as an alias for `WithHA(true)` — no change to existing call sites. (#358)
 
+- **`StateShutdown` constant** (`pkg/types`, `pkg/aruba`) — the API reports a powered-off Cloud
+  Server as `"Shutdown"`, a state the SDK did not define. It is a settled state that belongs to
+  no predicate set (like `StateStopped`), and it is aliased as `aruba.StateShutdown`.
+
+### Fixed
+
+- **`WaitUntilReady` fails on a powered-off Cloud Server** (`pkg/aruba`) — `"Shutdown"` was not a
+  target, so as a settled non-target state it made `WaitUntilReady` return a terminal error.
+  `StateShutdown` is now one of the `WaitUntilReady` targets, and the `WaitUntilStates` example
+  in the async docs waits for `StateShutdown` as well as `StateStopped` after `PowerOff`.
+
 ---
 
 ## [1.1.0] — 2026-09-01
