@@ -302,8 +302,11 @@ type dbaasBackupsLowLevelClient interface {
 // typed wire structs). Translates DBaaSBackup ↔ types.BackupRequest/Response and
 // surfaces HTTP errors as *aruba.HTTPError.
 type dbaasBackupsClientAdapter struct {
-	low  dbaasBackupsLowLevelClient
-	rest *restclient.Client
+	// defaults are applied before the call options (e.g. api-version 2.0
+	// for FromDatabaseV2), also by the refresh installed on the wrappers.
+	defaults []CallOption
+	low      dbaasBackupsLowLevelClient
+	rest     *restclient.Client
 }
 
 var _ BackupsClient = (*dbaasBackupsClientAdapter)(nil)
@@ -317,6 +320,7 @@ func newDBaaSBackupsClientAdapter(rest *restclient.Client) *dbaasBackupsClientAd
 
 // Create posts a new DBaaSBackup to the API and hydrates the wrapper from the response.
 func (a *dbaasBackupsClientAdapter) Create(ctx context.Context, b *DBaaSBackup, opts ...CallOption) (*DBaaSBackup, error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	if err := b.Err(); err != nil {
 		return b, err
 	}
@@ -351,6 +355,7 @@ func (a *dbaasBackupsClientAdapter) Create(ctx context.Context, b *DBaaSBackup, 
 
 // Get fetches a DBaaSBackup by Ref and returns a freshly hydrated wrapper.
 func (a *dbaasBackupsClientAdapter) Get(ctx context.Context, ref Ref, opts ...CallOption) (*DBaaSBackup, error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, backupID, err := dbaasBackupIDsFromRef(ref)
 	if err != nil {
 		return nil, err
@@ -388,6 +393,7 @@ func (a *dbaasBackupsClientAdapter) Get(ctx context.Context, ref Ref, opts ...Ca
 
 // Delete removes the DBaaSBackup identified by Ref.
 func (a *dbaasBackupsClientAdapter) Delete(ctx context.Context, ref Ref, opts ...CallOption) error {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, backupID, err := dbaasBackupIDsFromRef(ref)
 	if err != nil {
 		return err
@@ -406,6 +412,7 @@ func (a *dbaasBackupsClientAdapter) Delete(ctx context.Context, ref Ref, opts ..
 
 // List returns a paginated list of DBaaSBackup entries in the given parent scope.
 func (a *dbaasBackupsClientAdapter) List(ctx context.Context, parent Ref, opts ...CallOption) (*List[*DBaaSBackup], error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, err := projectIDFromRef(parent)
 	if err != nil {
 		return nil, err

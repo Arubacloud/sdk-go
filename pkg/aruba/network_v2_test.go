@@ -67,6 +67,10 @@ func (f *fakeNetworkV2) handle(w http.ResponseWriter, r *http.Request) {
 		id := fmt.Sprintf("id%02d", f.seq)
 		uri := path + "/" + id
 		md, _ := body["metadata"].(map[string]any)
+		if md == nil { // 1.x child bodies (databases, users) have no metadata
+			md = map[string]any{}
+			body["metadata"] = md
+		}
 		md["id"], md["uri"] = id, uri
 		state := "Active"
 		if strings.HasSuffix(path, "/elasticIps") {

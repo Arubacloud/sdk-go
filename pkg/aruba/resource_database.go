@@ -150,8 +150,11 @@ type databasesLowLevelClient interface {
 // typed wire structs). Translates Database ↔ types.DatabaseRequest/Response and
 // surfaces HTTP errors as *aruba.HTTPError.
 type databasesClientAdapter struct {
-	low  databasesLowLevelClient
-	rest *restclient.Client
+	// defaults are applied before the call options (e.g. api-version 2.0
+	// for FromDatabaseV2), also by the refresh installed on the wrappers.
+	defaults []CallOption
+	low      databasesLowLevelClient
+	rest     *restclient.Client
 }
 
 func newDatabasesClientAdapter(rest *restclient.Client) *databasesClientAdapter {
@@ -163,6 +166,7 @@ func newDatabasesClientAdapter(rest *restclient.Client) *databasesClientAdapter 
 
 // Create posts a new Database to the API and hydrates the wrapper from the response.
 func (a *databasesClientAdapter) Create(ctx context.Context, db *Database, opts ...CallOption) (*Database, error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	if err := db.Err(); err != nil {
 		return db, err
 	}
@@ -203,6 +207,7 @@ func (a *databasesClientAdapter) Create(ctx context.Context, db *Database, opts 
 
 // Update sends a PUT for the current wrapper state. Requires ID and parent.
 func (a *databasesClientAdapter) Update(ctx context.Context, db *Database, opts ...CallOption) (*Database, error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	if err := db.Err(); err != nil {
 		return db, err
 	}
@@ -243,6 +248,7 @@ func (a *databasesClientAdapter) Update(ctx context.Context, db *Database, opts 
 
 // Get fetches a Database by Ref and returns a freshly hydrated wrapper.
 func (a *databasesClientAdapter) Get(ctx context.Context, ref Ref, opts ...CallOption) (*Database, error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, dbaasID, databaseID, err := databaseIDsFromRef(ref)
 	if err != nil {
 		return nil, err
@@ -280,6 +286,7 @@ func (a *databasesClientAdapter) Get(ctx context.Context, ref Ref, opts ...CallO
 
 // Delete removes the Database identified by Ref.
 func (a *databasesClientAdapter) Delete(ctx context.Context, ref Ref, opts ...CallOption) error {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, dbaasID, databaseID, err := databaseIDsFromRef(ref)
 	if err != nil {
 		return err
@@ -298,6 +305,7 @@ func (a *databasesClientAdapter) Delete(ctx context.Context, ref Ref, opts ...Ca
 
 // List returns a paginated list of Database in the given parent scope.
 func (a *databasesClientAdapter) List(ctx context.Context, dbaas Ref, opts ...CallOption) (*List[*Database], error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, dbaasID, err := dbaasIDsFromRef(dbaas)
 	if err != nil {
 		return nil, err

@@ -192,8 +192,11 @@ type usersLowLevelClient interface {
 // typed wire structs). Translates User ↔ types.UserRequest/Response and
 // surfaces HTTP errors as *aruba.HTTPError.
 type usersClientAdapter struct {
-	low  usersLowLevelClient
-	rest *restclient.Client
+	// defaults are applied before the call options (e.g. api-version 2.0
+	// for FromDatabaseV2), also by the refresh installed on the wrappers.
+	defaults []CallOption
+	low      usersLowLevelClient
+	rest     *restclient.Client
 }
 
 var _ UsersClient = (*usersClientAdapter)(nil)
@@ -207,6 +210,7 @@ func newUsersClientAdapter(rest *restclient.Client) *usersClientAdapter {
 
 // Create posts a new User to the API and hydrates the wrapper from the response.
 func (a *usersClientAdapter) Create(ctx context.Context, u *User, opts ...CallOption) (*User, error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	if err := u.Err(); err != nil {
 		return u, err
 	}
@@ -250,6 +254,7 @@ func (a *usersClientAdapter) Create(ctx context.Context, u *User, opts ...CallOp
 
 // Update sends a PUT for the current wrapper state. Requires ID and parent.
 func (a *usersClientAdapter) Update(ctx context.Context, u *User, opts ...CallOption) (*User, error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	if err := u.Err(); err != nil {
 		return u, err
 	}
@@ -293,6 +298,7 @@ func (a *usersClientAdapter) Update(ctx context.Context, u *User, opts ...CallOp
 
 // Get fetches a User by Ref and returns a freshly hydrated wrapper.
 func (a *usersClientAdapter) Get(ctx context.Context, ref Ref, opts ...CallOption) (*User, error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, dbaasID, userID, err := userIDsFromRef(ref)
 	if err != nil {
 		return nil, err
@@ -330,6 +336,7 @@ func (a *usersClientAdapter) Get(ctx context.Context, ref Ref, opts ...CallOptio
 
 // Delete removes the User identified by Ref.
 func (a *usersClientAdapter) Delete(ctx context.Context, ref Ref, opts ...CallOption) error {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, dbaasID, userID, err := userIDsFromRef(ref)
 	if err != nil {
 		return err
@@ -348,6 +355,7 @@ func (a *usersClientAdapter) Delete(ctx context.Context, ref Ref, opts ...CallOp
 
 // List returns a paginated list of Users in the given DBaaS scope.
 func (a *usersClientAdapter) List(ctx context.Context, dbaas Ref, opts ...CallOption) (*List[*User], error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, dbaasID, err := dbaasIDsFromRef(dbaas)
 	if err != nil {
 		return nil, err

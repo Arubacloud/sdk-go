@@ -5,20 +5,34 @@ import (
 	"github.com/Arubacloud/sdk-go/pkg/types"
 )
 
-// DatabaseV2Client exposes the Aruba.Database 2.0 resources (api-version=2.0),
-// which reference Network V2 resources only. The 1.x resources of
-// FromDatabase() keep referencing Network V1.
+// DatabaseV2Client exposes the whole Aruba.Database domain with
+// api-version=2.0. Only the DBaaS changes shape (networking on Network V2);
+// databases, users, grants and backups keep the 1.x types and bodies and
+// target DBaaS 2.0 instances. The 1.x resources of FromDatabase() keep
+// referencing Network V1.
 type DatabaseV2Client interface {
 	DBaaS() DBaaSV2Client
+	Databases() DatabasesClient
+	Users() UsersClient
+	Grants() GrantsClient
+	Backups() BackupsClient
 }
 
 type databaseV2ClientImpl struct {
-	dbaas DBaaSV2Client
+	dbaas     DBaaSV2Client
+	databases DatabasesClient
+	users     UsersClient
+	grants    GrantsClient
+	backups   BackupsClient
 }
 
 var _ DatabaseV2Client = (*databaseV2ClientImpl)(nil)
 
-func (c *databaseV2ClientImpl) DBaaS() DBaaSV2Client { return c.dbaas }
+func (c *databaseV2ClientImpl) DBaaS() DBaaSV2Client       { return c.dbaas }
+func (c *databaseV2ClientImpl) Databases() DatabasesClient { return c.databases }
+func (c *databaseV2ClientImpl) Users() UsersClient         { return c.users }
+func (c *databaseV2ClientImpl) Grants() GrantsClient       { return c.grants }
+func (c *databaseV2ClientImpl) Backups() BackupsClient     { return c.backups }
 
 // DBaaSV2Client manages DBaaS 2.0.
 type DBaaSV2Client interface {
@@ -29,7 +43,11 @@ type DBaaSV2Client interface {
 const databaseV2Prefix = "/projects/%s/providers/Aruba.Database"
 
 func buildDatabaseV2Client(rest *restclient.Client) DatabaseV2Client {
-	return &databaseV2ClientImpl{dbaas: newDBaaSV2Adapter(rest)}
+	v2 := []CallOption{WithAPIVersion("2.0")}
+	dbs, users, grants, backups := newDatabasesClientAdapter(rest), newUsersClientAdapter(rest),
+		newGrantsClientAdapter(rest), newDBaaSBackupsClientAdapter(rest)
+	dbs.defaults, users.defaults, grants.defaults, backups.defaults = v2, v2, v2, v2
+	return &databaseV2ClientImpl{dbaas: newDBaaSV2Adapter(rest), databases: dbs, users: users, grants: grants, backups: backups}
 }
 
 // DBaaSV2 is a DBaaS 2.0 instance on Network V2. It references existing

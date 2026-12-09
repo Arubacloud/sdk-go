@@ -68,3 +68,45 @@ func TestDatabaseV2_DBaaS(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// The child resources keep the 1.x types and send api-version=2.0.
+func TestDatabaseV2_ChildrenUseVersion2(t *testing.T) {
+	ctx := context.Background()
+	f, c := newFakeNetworkV2(t)
+	const net = "/projects/p1/providers/Aruba.Network"
+	d, err := c.FromDatabaseV2().DBaaS().Create(ctx, NewDBaaSV2().Named("db").InProject(URI("/projects/p1")).
+		InZone(ZoneITBG1).OfEngine(DatabaseEngineMySQL80).OfFlavor("DBO2A4").SizedGB(50).
+		WithSubnet(URI(net+"/vpcs/v1/subnets/db")).WithSecurityGroup(URI(net+"/securityGroups/sg1")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dbv2 := c.FromDatabaseV2()
+	if _, err := dbv2.Databases().Create(ctx, NewDatabase().InDBaaS(d).Named("orders")); err != nil {
+		t.Fatalf("database: %v", err)
+	}
+	if _, err := dbv2.Users().Create(ctx, NewUser().InDBaaS(d).WithUsername("app").WithPassword("S3cret!pass")); err != nil {
+		t.Fatalf("user: %v", err)
+	}
+	if _, err := dbv2.Databases().List(ctx, d); err != nil {
+		t.Fatalf("list databases: %v", err)
+	}
+	if _, err := dbv2.Backups().List(ctx, URI("/projects/p1")); err != nil {
+		t.Fatalf("list backups: %v", err)
+	}
+	if _, err := dbv2.Users().List(ctx, d, WithAPIVersion("2.1")); err != nil {
+		t.Fatalf("list users: %v", err)
+	}
+	want := []string{
+		"POST " + d.URI() + "/databases?2.0",
+		"POST " + d.URI() + "/users?2.0",
+		"GET " + d.URI() + "/databases?2.0",
+		"GET /projects/p1/providers/Aruba.Database/backups?2.0",
+		"GET " + d.URI() + "/users?2.1",
+	}
+	got := f.requests[len(f.requests)-len(want):]
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("request %d = %s, want %s", i, got[i], want[i])
+		}
+	}
+}

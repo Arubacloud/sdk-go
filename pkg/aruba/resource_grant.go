@@ -225,8 +225,11 @@ type grantsLowLevelClient interface {
 // typed wire structs). Translates Grant ↔ types.GrantRequest/Response and
 // surfaces HTTP errors as *aruba.HTTPError.
 type grantsClientAdapter struct {
-	low  grantsLowLevelClient
-	rest *restclient.Client
+	// defaults are applied before the call options (e.g. api-version 2.0
+	// for FromDatabaseV2), also by the refresh installed on the wrappers.
+	defaults []CallOption
+	low      grantsLowLevelClient
+	rest     *restclient.Client
 }
 
 var _ GrantsClient = (*grantsClientAdapter)(nil)
@@ -240,6 +243,7 @@ func newGrantsClientAdapter(rest *restclient.Client) *grantsClientAdapter {
 
 // Create posts a new Grant to the API and hydrates the wrapper from the response.
 func (a *grantsClientAdapter) Create(ctx context.Context, g *Grant, opts ...CallOption) (*Grant, error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	if err := g.Err(); err != nil {
 		return g, err
 	}
@@ -286,6 +290,7 @@ func (a *grantsClientAdapter) Create(ctx context.Context, g *Grant, opts ...Call
 
 // Update sends a PUT for the current wrapper state. Requires ID and parent.
 func (a *grantsClientAdapter) Update(ctx context.Context, g *Grant, opts ...CallOption) (*Grant, error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	if err := g.Err(); err != nil {
 		return g, err
 	}
@@ -335,6 +340,7 @@ func (a *grantsClientAdapter) Update(ctx context.Context, g *Grant, opts ...Call
 
 // Get fetches a Grant by Ref and returns a freshly hydrated wrapper.
 func (a *grantsClientAdapter) Get(ctx context.Context, ref Ref, opts ...CallOption) (*Grant, error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, dbaasID, databaseID, grantID, err := grantIDsFromRef(ref)
 	if err != nil {
 		return nil, err
@@ -372,6 +378,7 @@ func (a *grantsClientAdapter) Get(ctx context.Context, ref Ref, opts ...CallOpti
 
 // Delete removes the Grant identified by Ref.
 func (a *grantsClientAdapter) Delete(ctx context.Context, ref Ref, opts ...CallOption) error {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, dbaasID, databaseID, grantID, err := grantIDsFromRef(ref)
 	if err != nil {
 		return err
@@ -390,6 +397,7 @@ func (a *grantsClientAdapter) Delete(ctx context.Context, ref Ref, opts ...CallO
 
 // List returns a paginated list of Grants in the given Database scope.
 func (a *grantsClientAdapter) List(ctx context.Context, parent Ref, opts ...CallOption) (*List[*Grant], error) {
+	opts = append(append([]CallOption{}, a.defaults...), opts...)
 	projectID, dbaasID, databaseID, err := databaseIDsFromRef(parent)
 	if err != nil {
 		return nil, err
