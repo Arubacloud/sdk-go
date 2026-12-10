@@ -50,3 +50,44 @@ func TestHTTPError_NilTitle(t *testing.T) {
 		t.Errorf("Error() = %q", e.Error())
 	}
 }
+
+func TestHTTPError_FieldErrorsAndTraceID(t *testing.T) {
+	e := &HTTPError{
+		StatusCode: 400,
+		ErrResp: &types.ErrorResponse{
+			Title: pstr("Bad Request"),
+			Errors: []types.ValidationError{
+				{Field: "Name", Message: "length must be maximum 50"},
+				{Message: "invalid request"},
+			},
+			TraceID: pstr("00-abc-01"),
+		},
+	}
+	want := "HTTP 400: Bad Request [Name: length must be maximum 50; invalid request] (traceId 00-abc-01)"
+	if got := e.Error(); got != want {
+		t.Errorf("Error() = %q, want %q", got, want)
+	}
+}
+
+func TestHTTPError_TraceIDOnly(t *testing.T) {
+	e := &HTTPError{
+		StatusCode: 404,
+		ErrResp:    &types.ErrorResponse{Title: pstr("Not Found"), TraceID: pstr("00-def-01")},
+	}
+	if got, want := e.Error(), "HTTP 404: Not Found (traceId 00-def-01)"; got != want {
+		t.Errorf("Error() = %q, want %q", got, want)
+	}
+}
+
+func TestHTTPError_UnparsedBodyExcerpt(t *testing.T) {
+	e := &HTTPError{StatusCode: 502, Body: []byte("  <html>Bad Gateway</html>\n")}
+	if got, want := e.Error(), "HTTP 502: <html>Bad Gateway</html>"; got != want {
+		t.Errorf("Error() = %q, want %q", got, want)
+	}
+
+	long := &HTTPError{StatusCode: 500, Body: []byte(strings.Repeat("x", maxErrorBodyExcerpt+100))}
+	got := long.Error()
+	if !strings.HasSuffix(got, "...") || len(got) != len("HTTP 500: ")+maxErrorBodyExcerpt+len("...") {
+		t.Errorf("long body not truncated: len=%d", len(got))
+	}
+}

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/Arubacloud/sdk-go/internal/ports/interceptor"
 	"github.com/Arubacloud/sdk-go/internal/ports/logger"
@@ -29,6 +30,9 @@ type Options struct {
 	// userAgent overrides the default User-Agent header value.
 	// When empty, defaultUserAgent is used.
 	userAgent string
+
+	// requestTimeout, when positive, bounds every API request (see WithTimeout).
+	requestTimeout time.Duration
 }
 
 func (o *Options) validate() error {
@@ -52,6 +56,10 @@ func (o *Options) validate() error {
 
 	if err := o.tokenManager.validate(); err != nil {
 		errs = append(errs, err)
+	}
+
+	if o.requestTimeout < 0 {
+		errs = append(errs, fmt.Errorf("request timeout must not be negative, got %s", o.requestTimeout))
 	}
 
 	return errors.Join(errs...)
@@ -367,9 +375,10 @@ func (o *Options) DeepCopy() *Options {
 	}
 
 	cp := &Options{
-		baseURL:    o.baseURL,
-		loggerType: o.loggerType,
-		userAgent:  o.userAgent,
+		baseURL:        o.baseURL,
+		loggerType:     o.loggerType,
+		userAgent:      o.userAgent,
+		requestTimeout: o.requestTimeout,
 		userDefinedDependencies: userDefinedDependenciesOptions{
 			httpClient: o.userDefinedDependencies.httpClient,
 			logger:     o.userDefinedDependencies.logger,
@@ -711,6 +720,17 @@ func (o *Options) WithCustomMiddleware(middleware interceptor.Interceptor) *Opti
 // to restore the default.
 func (o *Options) WithUserAgent(ua string) *Options {
 	o.userAgent = ua
+	return o
+}
+
+// WithTimeout sets the maximum duration of every API request, including reading the
+// response body (http.Client.Timeout). Zero, the default, means no timeout other than the
+// deadline of the request context.
+//
+// When combined with WithCustomHTTPClient, the timeout is applied to a copy of the injected
+// client: the caller's *http.Client is not modified.
+func (o *Options) WithTimeout(timeout time.Duration) *Options {
+	o.requestTimeout = timeout
 	return o
 }
 

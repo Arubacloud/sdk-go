@@ -2,11 +2,11 @@ package database
 
 // API version constants per resource and operation
 var (
-	DatabaseDBaaSCreateVersion = "1.0"
-	DatabaseDBaaSGetVersion    = "1.0"
-	DatabaseDBaaSUpdateVersion = "1.0"
-	DatabaseDBaaSDeleteVersion = "1.0"
-	DatabaseDBaaSListVersion   = "1.0"
+	DatabaseDBaaSCreateVersion = "1.1"
+	DatabaseDBaaSGetVersion    = "1.1"
+	DatabaseDBaaSUpdateVersion = "1.1"
+	DatabaseDBaaSDeleteVersion = "1.0" // DELETE on api-version=1.1 returns HTTP 405 Method Not Allowed
+	DatabaseDBaaSListVersion   = "1.1"
 
 	DatabaseBackupCreateVersion = "1.0"
 	DatabaseBackupGetVersion    = "1.0"

@@ -9,6 +9,11 @@ import (
 	"github.com/Arubacloud/sdk-go/pkg/types"
 )
 
+// CloudServerRef returns a Ref that points to the CloudServer with the given IDs.
+func CloudServerRef(projectID, cloudServerID string) Ref {
+	return URI(fmt.Sprintf("/projects/%s/providers/Aruba.Compute/cloudServers/%s", projectID, cloudServerID))
+}
+
 // ---- Wrapper ----
 
 // CloudServer is the wrapper for an Aruba Cloud Compute server (a direct child of a Project).
@@ -496,10 +501,9 @@ func (cs *CloudServer) hasMetadataChanges() bool {
 }
 
 // cloudServerStringsToCommon converts URI strings to ReferenceResourceCommon, skipping empty strings.
+// It never returns nil: the associate/disassociate and attach/detach endpoints require both lists
+// in the request body, so an empty list must be serialised as [] rather than null.
 func cloudServerStringsToCommon(uris []string) []types.ReferenceResourceCommon {
-	if len(uris) == 0 {
-		return nil
-	}
 	out := make([]types.ReferenceResourceCommon, 0, len(uris))
 	for _, u := range uris {
 		if u != "" {

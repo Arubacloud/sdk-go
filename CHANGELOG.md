@@ -28,13 +28,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- **`KaaS.WithHA(bool)` setter** (`pkg/aruba`) — allows explicit control over the HA flag for
-  KaaS clusters. Previously only `HighlyAvailable()` existed, which hard-coded `true`. Because the
-  wire field is `*bool` with `omitempty`, sending `false` is semantically distinct from omitting the
-  field: `nil` lets the server apply its default, while `&false` explicitly disables HA. Users
-  provisioning dev or cost-sensitive clusters now have a direct SDK path.
-  `HighlyAvailable()` is kept as an alias for `WithHA(true)` — no change to existing call sites. (#358)
-
 - **Network V2 (`Client.FromNetworkV2()`)** (`pkg/aruba`, `pkg/types`, `internal/clients/networkv2`) —
   first cut of the Network V2 API (`Aruba.Network`, `api-version=2.0`), a resource family separate
   from `FromNetwork()`: `VPCV2`, `SubnetV2`, `RouterV2`, `InternetGatewayV2`, `NetworkInterfaceV2`,
@@ -44,6 +37,86 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   no V2 resource carries `description`. Fields still open in the V2 design are not exposed yet:
   `qosPolicy` (Elastic IP), writable `stateful` (Security Group), `remote.addressGroup` (rules),
   IPv6 subnets. **Experimental**: the contract can change until the V2 API is released.
+
+---
+
+## [1.2.0] — 2026-12-10
+
+### Added
+
+- **`KaaS.WithHA(bool)` setter** (`pkg/aruba`) — allows explicit control over the HA flag for
+  KaaS clusters. Previously only `HighlyAvailable()` existed, which hard-coded `true`. Because the
+  wire field is `*bool` with `omitempty`, sending `false` is semantically distinct from omitting the
+  field: `nil` lets the server apply its default, while `&false` explicitly disables HA. Users
+  provisioning dev or cost-sensitive clusters now have a direct SDK path.
+  `HighlyAvailable()` is kept as an alias for `WithHA(true)` — no change to existing call sites. (#358)
+- **`StateShutdown` constant** (`pkg/types`, `pkg/aruba`) — the API reports a powered-off Cloud
+  Server as `"Shutdown"`, a state the SDK did not define. It is a settled state that belongs to
+  no predicate set (like `StateStopped`), and it is aliased as `aruba.StateShutdown`. (#362)
+- **`StatusCode(err)`, `IsNotFound(err)` and `IsConflict(err)`** (`pkg/aruba`) — helpers on top of
+  `*HTTPError` that look through wrapped errors (`errors.As`): `StatusCode` returns the HTTP status
+  or `0` for non-HTTP errors, `IsNotFound` reports a 404, and `IsConflict` reports a 409, 412 or
+  423 (the current state of the resource prevents the request; retrying later may succeed).
+  `WaitUntilGone` now uses `IsNotFound`. (#364)
+- **`ProjectRef`, `CloudServerRef`, `KeyPairRef`, `BlockStorageRef` and `SnapshotRef`** (`pkg/aruba`) —
+  `Ref` constructors from IDs, completing the existing `VPCRef`, `SubnetRef`, `ElasticIPRef`, … set.
+  Callers no longer need to format these URIs by hand with `aruba.URI(fmt.Sprintf(...))`. (#363)
+- **`IDFromURI(uri, resourceType)`** (`pkg/aruba`) — returns the ID that follows a collection
+  segment in a resource URI (e.g. `aruba.IDFromURI(cs.BootVolume(), "blockStorages")`), for the
+  references that the API returns as URIs (`CloudServer.BootVolume()`, `CloudServer.VPC()`,
+  `ElasticIP.AssociatedResourceURI()`, `BlockStorage.LinkedResources()`, …). It reuses the URI
+  parsing already used internally to resolve `Ref`s. (#363)
+- **`Options.WithTimeout(d)`** (`pkg/aruba`) — sets the maximum duration of every API request
+  (`http.Client.Timeout`). Without it, the SDK uses `http.DefaultClient`, which has no timeout, so a
+  stalled connection is bounded only by the request context; until now the only way to set a
+  timeout was to inject a whole `*http.Client` with `WithCustomHTTPClient`. When both are used, the
+  timeout is applied to a copy of the injected client (the caller's client and
+  `http.DefaultClient` are never modified). A negative value is rejected by option validation. (#365)
+
+### Fixed
+
+- **Cloud server associate/attach requests omit the empty list** (`pkg/aruba`, `pkg/types`) —
+  the `associateDisassociateSubnets`, `associateDisassociateSecurityGroups`,
+  `associateDisassociateElasticIPs` and `attachDetachDataVolumes` endpoints require both lists in
+  the request body, but the request types tagged them `omitempty` and `cloudServerStringsToCommon`
+  returned `nil` for an empty input. Calling only one side (e.g. `AssociateElasticIPs` without
+  `DisassociateElasticIPs`) therefore failed with HTTP 400
+  `"The ElasticIPsToDisassociate field is required"`.
+  Fix: the eight list fields no longer use `omitempty`, and the helper always returns a non-nil
+  slice, so the unused side is sent as `[]`. (#360)
+- **`WaitUntilReady` fails on a powered-off Cloud Server** (`pkg/aruba`) — `"Shutdown"` was not a
+  target, so as a settled non-target state it made `WaitUntilReady` return a terminal error.
+  `StateShutdown` is now one of the `WaitUntilReady` targets, and the `WaitUntilStates` example
+  in the async docs waits for `StateShutdown` as well as `StateStopped` after `PowerOff`. (#362)
+- **Validation errors lost for some API error bodies** (`pkg/types`, `pkg/aruba`) — depending on
+  the service, the `errors` member of an error body is a list of `{"field","message"}`, a list of
+  `{"fieldName","errorMessage"}` or an ASP.NET-style map `{"Name":["message", ...]}`. Only the
+  first shape was decoded: the second produced empty entries, and the map made the whole
+  `ErrorResponse` fail to unmarshal, so `HTTPError.ErrResp` was `nil` and the title, detail and
+  trace id were lost as well.
+  Fix: `ValidationError` accepts both key sets, `ErrorResponse` normalises the list and map shapes
+  into `Errors` (map entries sorted by field name), and an unrecognised shape no longer fails the
+  decoding (it is kept in `Extensions["errors"]`). (#361)
+- **`HTTPError.Error()` hides the cause of validation errors** (`pkg/aruba`) — the message only
+  carried the status, title and detail, e.g. `HTTP 400: One or more validation errors occurred.`
+  It now also includes the field-level errors and the trace id
+  (`... [Name: length must be maximum 50] (traceId 00-...)`) and, when the body could not be
+  parsed, a truncated excerpt of the raw body. (#361)
+  **Note:** code that matches the exact text of `HTTPError.Error()` may need updating; use
+  `StatusCode`, `ErrResp` or the new `IsNotFound` / `IsConflict` predicates instead.
+- **`DBaaS.WithElasticIP` does not attach the Elastic IP** (`pkg/aruba`, `pkg/types`,
+  `internal/clients/database`) — with `api-version=1.0` the DBaaS API silently ignores
+  `networking.elasticIpUri`, so the Elastic IP stayed `NotUsed` and the node reported
+  `floatingIp: "Not Assigned"`. DBaaS Create, Get, Update and List now use `api-version=1.1`
+  (Delete stays on `1.0`, which `1.1` rejects with HTTP 405); the wrapper sends
+  `networking.elasticIpUris` and reads `networking.elasticIps`, falling back to the legacy
+  `elasticIp` field. New fields: `DBaaSNetworkingRequest.ElasticIPURIs` and
+  `DBaaSNetworkingResponse.ElasticIPs`; the singular `ElasticIPURI` / `ElasticIP` are kept but
+  deprecated.
+  **Note:** low-level callers of the DBaaS client now get `api-version=1.1` by default: send
+  `ElasticIPURIs` instead of `ElasticIPURI`, and read `Networking.ElasticIPs` instead of
+  `Networking.ElasticIP`. (#366)
+
 
 ---
 
@@ -1101,7 +1174,8 @@ Initial Alpha release of the Aruba Cloud SDK for Go.
 ---
 
 <!-- compare links -->
-[Unreleased]: https://github.com/Arubacloud/sdk-go/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Arubacloud/sdk-go/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Arubacloud/sdk-go/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Arubacloud/sdk-go/compare/v1.0.9...v1.1.0
 [1.0.9]: https://github.com/Arubacloud/sdk-go/compare/v1.0.8...v1.0.9
 [1.0.8]: https://github.com/Arubacloud/sdk-go/compare/v1.0.7...v1.0.8

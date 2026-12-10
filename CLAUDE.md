@@ -6,7 +6,7 @@ Detailed guidance is split across files in the `ai/` folder. Read only what is r
 
 | Task type | File to read |
 |---|---|
-| Building, running tests, linting, CI, reference docs | [`ai/DEVEX.md`](ai/DEVEX.md) |
+| Building, running tests, linting, CI, reference docs, releasing | [`ai/DEVEX.md`](ai/DEVEX.md) |
 | Finding files, understanding package structure, service groups | [`ai/REPO.md`](ai/REPO.md) |
 | Implementing features, understanding design patterns, adding resources | [`ai/ARCHITECTURE.md`](ai/ARCHITECTURE.md) |
 | Naming, code style, type conventions, error handling rules | [`ai/CONVENTIONS.md`](ai/CONVENTIONS.md) |

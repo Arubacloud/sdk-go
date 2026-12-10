@@ -130,11 +130,19 @@ func buildRESTClient(options *Options) (*restclient.Client, error) {
 }
 
 func buildHTTPClient(options *Options) (*http.Client, error) {
+	client := http.DefaultClient
 	if options.userDefinedDependencies.httpClient != nil {
-		return options.userDefinedDependencies.httpClient, nil
+		client = options.userDefinedDependencies.httpClient
 	}
 
-	return http.DefaultClient, nil
+	if options.requestTimeout > 0 {
+		// Shallow copy: never mutate http.DefaultClient or the caller's client.
+		withTimeout := *client
+		withTimeout.Timeout = options.requestTimeout
+		client = &withTimeout
+	}
+
+	return client, nil
 }
 
 func buildLogger(options *Options) (logger.Logger, error) {

@@ -3,7 +3,6 @@ package aruba
 import (
 	"context"
 	"errors"
-	"net/http"
 
 	"github.com/Arubacloud/sdk-go/pkg/async"
 	"github.com/Arubacloud/sdk-go/pkg/types"
@@ -37,8 +36,7 @@ func (m *refreshMixin) WaitUntilGone(ctx context.Context, opts ...WaitOption) er
 		if err == nil {
 			return &types.Response[any]{}, nil // still exists — keep polling
 		}
-		var httpErr *HTTPError
-		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
+		if IsNotFound(err) {
 			gone := any(struct{}{})
 			return &types.Response[any]{Data: &gone}, nil // gone
 		}

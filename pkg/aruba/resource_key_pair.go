@@ -9,6 +9,11 @@ import (
 	"github.com/Arubacloud/sdk-go/pkg/types"
 )
 
+// KeyPairRef returns a Ref that points to the KeyPair with the given IDs.
+func KeyPairRef(projectID, keyPairID string) Ref {
+	return URI(fmt.Sprintf("/projects/%s/providers/Aruba.Compute/keyPairs/%s", projectID, keyPairID))
+}
+
 // ---- Wrapper ----
 
 // KeyPair is the wrapper for an Aruba Cloud Compute SSH Key Pair (a direct

@@ -215,15 +215,17 @@ jobs:
           git config --local user.name "GitHub Action"
           # Pull latest changes to ensure we're up to date
           git pull origin main || true
-          # Create a branch for the versioned docs (reuse if it already exists remotely)
           BRANCH_NAME="docs/version-${{ steps.extract_version.outputs.version }}"
+          # An existing branch may carry manual fixes (e.g. on its open PR): leave it untouched.
+          # This also happens when the release is edited after the docs PR was opened.
+          # To regenerate the versioned docs, delete the branch and re-run this workflow.
           if git ls-remote --exit-code --heads origin "$BRANCH_NAME" > /dev/null 2>&1; then
-            git checkout -B "$BRANCH_NAME" "origin/$BRANCH_NAME"
-          else
-            git checkout -b "$BRANCH_NAME"
+            echo "ℹ️  Branch $BRANCH_NAME already exists, leaving it untouched"
+            exit 0
           fi
-          # Add versioned docs
-          git add docs/website/versioned_docs docs/website/versioned_sidebars docs/website/versions.json
+          git checkout -b "$BRANCH_NAME"
+          # Add versioned docs, the generated changelog page and the Italian translations
+          git add docs/website/versioned_docs docs/website/versioned_sidebars docs/website/versions.json docs/website/docs/changelog.md docs/website/i18n
           if ! git diff --staged --quiet; then
             git commit -m "docs: add version ${{ steps.extract_version.outputs.version }}"
             git push origin "$BRANCH_NAME"
