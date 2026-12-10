@@ -44,6 +44,19 @@ if err != nil {
 }
 ```
 
+### Predicati sugli errori
+
+Per i controlli più comuni, `aruba.StatusCode(err)`, `aruba.IsNotFound(err)` (404) e
+`aruba.IsConflict(err)` (409, 412, 423: lo stato attuale della risorsa impedisce la richiesta;
+riprovare più tardi potrebbe riuscire) esaminano anche gli errori incapsulati, quindi funzionano
+anche sugli errori restituiti dal tuo codice con `fmt.Errorf("...: %w", err)`:
+
+```go
+if err := arubaClient.FromNetwork().VPCs().Delete(ctx, ref); err != nil && !aruba.IsNotFound(err) {
+    return fmt.Errorf("deleting VPC: %w", err)
+}
+```
+
 ## Pattern Completo di Gestione degli Errori
 
 ```go

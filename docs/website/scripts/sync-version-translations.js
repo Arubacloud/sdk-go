@@ -29,11 +29,14 @@ console.log(`Syncing translations from 'current' to ${versions.length} versions.
 versions.forEach(version => {
   const versionDir = path.join(i18nBase, `version-${version}`);
 
-  // Create version directory if it doesn't exist
-  if (!fs.existsSync(versionDir)) {
-    fs.mkdirSync(versionDir, { recursive: true });
-    console.log(`Created directory: ${versionDir}`);
+  // A released version's translation is frozen: only create the ones that are missing,
+  // so that later changes to 'current' do not rewrite the docs of older versions.
+  if (fs.existsSync(versionDir)) {
+    console.log(`Skipping version-${version}: translation already exists`);
+    return;
   }
+  fs.mkdirSync(versionDir, { recursive: true });
+  console.log(`Created directory: ${versionDir}`);
 
   // Copy each file
   sourceFiles.forEach(file => {
@@ -46,9 +49,13 @@ versions.forEach(version => {
 
       // Read and update the JSON content
       const content = JSON.parse(fs.readFileSync(sourceFile, 'utf8'));
-      // Update version.label message if needed
-      if (content['version.label']) {
-        content['version.label'].message = version;
+      // Label and badge show the version number instead of "Next"
+      content['version.label'] = { message: version, description: `The label for version ${version}` };
+      content['version.badge'] = { message: version, description: `The badge for version ${version}` };
+      for (const value of Object.values(content)) {
+        if (value && typeof value.description === 'string') {
+          value.description = value.description.replace('version current', `version ${version}`);
+        }
       }
 
       fs.writeFileSync(finalDestFile, JSON.stringify(content, null, 2) + '\n');

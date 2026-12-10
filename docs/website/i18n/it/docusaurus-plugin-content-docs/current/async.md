@@ -10,7 +10,7 @@ L'SDK espone tre livelli per gestire questa situazione:
 
 | Livello | Quando usarlo |
 |---------|---------------|
-| `WaitUntilReady(ctx)` | 95% dei casi — blocca finché la risorsa è pronta (accetta `Active`, `Running`, `Stopped`, `NotUsed`, `Reserved`, `InUse`, `Used`) |
+| `WaitUntilReady(ctx)` | 95% dei casi — blocca finché la risorsa è pronta (accetta `Active`, `Running`, `Stopped`, `Shutdown`, `NotUsed`, `Reserved`, `InUse`, `Used`) |
 | `WaitUntilActive(ctx)` | Quando hai specificamente bisogno solo dello stato `Active` |
 | `WaitUntilStates(ctx, []types.State{...}, opts...)` | Attendi uno o più stati specifici (es. `[]types.State{types.StateStopped}`) |
 | `WaitUntilGone(ctx)` | Dopo `Delete` — blocca finché il `Get` della risorsa restituisce HTTP 404 (completamente rimossa) |
@@ -20,7 +20,7 @@ L'SDK espone tre livelli per gestire questa situazione:
 
 ## `WaitUntilReady`
 
-Dopo qualsiasi `Create`, `Update` o `Get`, chiama `WaitUntilReady` sul wrapper restituito per bloccare finché la risorsa raggiunge uno qualsiasi dei 7 stati stabili: `Active`, `Running`, `Stopped`, `NotUsed`, `Reserved`, `InUse`, o `Used`.
+Dopo qualsiasi `Create`, `Update` o `Get`, chiama `WaitUntilReady` sul wrapper restituito per bloccare finché la risorsa raggiunge uno qualsiasi degli 8 stati stabili: `Active`, `Running`, `Stopped`, `Shutdown`, `NotUsed`, `Reserved`, `InUse`, o `Used`.
 
 ```go
 vpc, err := arubaClient.FromNetwork().VPCs().Create(ctx, vpc)
@@ -75,7 +75,8 @@ Usa `WaitUntilStates` quando devi attendere uno o più stati specifici — ad es
 
 ```go
 // Attendi che un Cloud Server si fermi completamente dopo PowerOff
-if err := cs.WaitUntilStates(ctx, []types.State{types.StateStopped}); err != nil {
+// (un Cloud Server spento viene riportato come "Shutdown")
+if err := cs.WaitUntilStates(ctx, []types.State{types.StateShutdown, types.StateStopped}); err != nil {
     log.Fatalf("Cloud Server did not stop: %v", err)
 }
 ```
@@ -94,7 +95,7 @@ Si applica lo stesso comportamento di uscita anticipata per gli stati di errore 
 
 `WaitUntilActive` e `WaitUntilReady` sono wrapper di convenienza attorno a `WaitUntilStates`:
 - `WaitUntilActive(ctx, opts...)` — equivalente a `WaitUntilStates(ctx, []types.State{types.StateActive}, opts...)`
-- `WaitUntilReady(ctx, opts...)` — equivalente a `WaitUntilStates(ctx, []types.State{types.StateActive, types.StateRunning, types.StateStopped, types.StateNotUsed, types.StateReserved, types.StateInUse, types.StateUsed}, opts...)`
+- `WaitUntilReady(ctx, opts...)` — equivalente a `WaitUntilStates(ctx, []types.State{types.StateActive, types.StateRunning, types.StateStopped, types.StateShutdown, types.StateNotUsed, types.StateReserved, types.StateInUse, types.StateUsed}, opts...)`
 
 ---
 

@@ -223,7 +223,7 @@ jobs:
             git checkout -b "$BRANCH_NAME"
           fi
           # Add versioned docs
-          git add docs/website/versioned_docs docs/website/versioned_sidebars docs/website/versions.json
+          git add docs/website/versioned_docs docs/website/versioned_sidebars docs/website/versions.json docs/website/i18n
           if ! git diff --staged --quiet; then
             git commit -m "docs: add version ${{ steps.extract_version.outputs.version }}"
             git push origin "$BRANCH_NAME"
