@@ -41,6 +41,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Cloud server associate/attach requests omit the empty list** (`pkg/aruba`, `pkg/types`) —
+  the `associateDisassociateSubnets`, `associateDisassociateSecurityGroups`,
+  `associateDisassociateElasticIPs` and `attachDetachDataVolumes` endpoints require both lists in
+  the request body, but the request types tagged them `omitempty` and `cloudServerStringsToCommon`
+  returned `nil` for an empty input. Calling only one side (e.g. `AssociateElasticIPs` without
+  `DisassociateElasticIPs`) therefore failed with HTTP 400
+  `"The ElasticIPsToDisassociate field is required"`.
+  Fix: the eight list fields no longer use `omitempty`, and the helper always returns a non-nil
+  slice, so the unused side is sent as `[]`.
 - **`WaitUntilReady` fails on a powered-off Cloud Server** (`pkg/aruba`) — `"Shutdown"` was not a
   target, so as a settled non-target state it made `WaitUntilReady` return a terminal error.
   `StateShutdown` is now one of the `WaitUntilReady` targets, and the `WaitUntilStates` example
