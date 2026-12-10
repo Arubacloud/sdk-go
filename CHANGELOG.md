@@ -54,6 +54,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `ElasticIP.AssociatedResourceURI()`, `BlockStorage.LinkedResources()`, …). It reuses the URI
   parsing already used internally to resolve `Ref`s.
 
+- **`Options.WithTimeout(d)`** (`pkg/aruba`) — sets the maximum duration of every API request
+  (`http.Client.Timeout`). Without it, the SDK uses `http.DefaultClient`, which has no timeout, so a
+  stalled connection is bounded only by the request context; until now the only way to set a
+  timeout was to inject a whole `*http.Client` with `WithCustomHTTPClient`. When both are used, the
+  timeout is applied to a copy of the injected client (the caller's client and
+  `http.DefaultClient` are never modified). A negative value is rejected by option validation.
+
 ### Fixed
 
 - **Cloud server associate/attach requests omit the empty list** (`pkg/aruba`, `pkg/types`) —
