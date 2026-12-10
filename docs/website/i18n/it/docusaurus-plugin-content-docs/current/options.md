@@ -227,6 +227,14 @@ L'SDK Aruba Cloud per Go è configurato mediante un'API fluente che consente di 
       <td>Da usare quando si costruisce uno strumento sopra l'SDK e si vuole che i log API mostrino l'identità del proprio strumento invece di (o in aggiunta a) la versione grezza dell'SDK. Esempio:
       <code>WithUserAgent("acloud-cli@1.0.0")</code>.</td>
     </tr>
+    <tr>
+      <td><code>WithTimeout(d)</code></td>
+      <td>Imposta la durata massima di ogni richiesta API, inclusa la lettura del corpo della risposta
+      (<code>http.Client.Timeout</code>).</td>
+      <td>Per impostazione predefinita non c'è alcun timeout: le richieste sono limitate solo dalla scadenza del loro
+      <code>context.Context</code>. Con <code>WithCustomHTTPClient</code>, il timeout viene applicato a una copia del
+      client iniettato, che resta invariato. Esempio: <code>WithTimeout(60 * time.Second)</code>.</td>
+    </tr>
   </tbody>
 </table>
 
