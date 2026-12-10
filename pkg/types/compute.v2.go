@@ -3,7 +3,9 @@ package types
 // Aruba.Compute 2.0 (api-version=2.0): Cloud Server on Network V2. The only
 // network reference is the list of Network V2 network interfaces: subnet, VPC
 // and security groups belong to the interface, and the Elastic IP is
-// associated with the interface through the Network API.
+// associated with the interface through the Network API. Interfaces may sit
+// in different VPCs of the same project, so VPC and private address are
+// reported per interface, not per server.
 
 // CloudServerV2NetworkInterfaceRequest references an existing Network V2
 // network interface.
@@ -29,10 +31,13 @@ type CloudServerV2Request struct {
 	Properties CloudServerV2PropertiesRequest  `json:"properties"`
 }
 
-// CloudServerV2NetworkInterfaceResponse is a connected interface (read-only).
+// CloudServerV2NetworkInterfaceResponse is a connected interface (read-only):
+// VPC, subnet and private address are derived from the interface.
 type CloudServerV2NetworkInterfaceResponse struct {
 	URI        *string                    `json:"uri,omitempty"`
+	VPC        *ReferenceResourceResponse `json:"vpc,omitempty"`
 	Subnet     *ReferenceResourceResponse `json:"subnet,omitempty"`
+	PrivateIP  *string                    `json:"privateIp,omitempty"`
 	MacAddress *string                    `json:"macAddress,omitempty"`
 	IPs        []string                   `json:"ips,omitempty"`
 }
@@ -40,12 +45,10 @@ type CloudServerV2NetworkInterfaceResponse struct {
 type CloudServerV2PropertiesResponse struct {
 	LinkedResources   []LinkedResourceCommon                  `json:"linkedResources,omitempty"`
 	DataCenter        *string                                 `json:"dataCenter,omitempty"`
-	VPC               *ReferenceResourceResponse              `json:"vpc,omitempty"`
 	Flavor            *CloudServerFlavorResponse              `json:"flavor,omitempty"`
 	BootVolume        *ReferenceResourceResponse              `json:"bootVolume,omitempty"`
 	KeyPair           *ReferenceResourceResponse              `json:"keyPair,omitempty"`
 	NetworkInterfaces []CloudServerV2NetworkInterfaceResponse `json:"networkInterfaces,omitempty"`
-	PrivateIP         *string                                 `json:"privateIp,omitempty"`
 	BillingPlan       *BillingPlanCommon                      `json:"billingPlan,omitempty"`
 }
 

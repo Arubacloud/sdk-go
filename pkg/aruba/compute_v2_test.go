@@ -37,9 +37,9 @@ func TestComputeV2_CloudServer(t *testing.T) {
 		props["userData"] != "I2Nsb3VkLWNvbmZpZw==" {
 		t.Fatalf("create body: %v", props)
 	}
-	if cs.VPCURI() != net+"/vpcs/v1" || cs.PrivateIP() != "10.20.60.10" || cs.Flavor() != "CSO4A8" ||
-		len(cs.NetworkInterfaces()) != 1 {
-		t.Fatalf("derived: %q %q %q %v", cs.VPCURI(), cs.PrivateIP(), cs.Flavor(), cs.NetworkInterfaces())
+	if nics := cs.NetworkInterfaces(); cs.Flavor() != "CSO4A8" || len(nics) != 1 ||
+		*nics[0].VPC.URI != net+"/vpcs/v1" || *nics[0].PrivateIP != "10.20.60.10" {
+		t.Fatalf("derived: %q %+v", cs.Flavor(), nics)
 	}
 
 	got, err := c.FromComputeV2().CloudServers().Get(ctx, URI(cs.URI()))
@@ -60,8 +60,11 @@ func TestComputeV2_CloudServer(t *testing.T) {
 		up["bootVolume"].(map[string]any)["uri"] != vol || up["dataCenter"] != "ITBG-1" {
 		t.Fatalf("update body: %v", up)
 	}
-	if got.Flavor() != "CSO8A16" || len(got.NetworkInterfaceURIs()) != 2 {
-		t.Fatalf("after update: %q %v", got.Flavor(), got.NetworkInterfaceURIs())
+	// The second interface sits in another VPC of the same project: VPC and
+	// address are reported per interface.
+	if nics := got.NetworkInterfaces(); got.Flavor() != "CSO8A16" || len(got.NetworkInterfaceURIs()) != 2 ||
+		len(nics) != 2 || *nics[1].VPC.URI != net+"/vpcs/v2" || *nics[1].PrivateIP != "10.21.60.10" {
+		t.Fatalf("after update: %q %v %+v", got.Flavor(), got.NetworkInterfaceURIs(), nics)
 	}
 
 	l, err := c.FromComputeV2().CloudServers().List(ctx, URI("/projects/p1"))

@@ -168,22 +168,6 @@ func (c *CloudServerV2) NetworkInterfaceURIs() []string { return append([]string
 // UserData returns the payload set on this wrapper: the API never returns it.
 func (c *CloudServerV2) UserData() string { return strDeref(c.userData) }
 
-// VPCURI returns the VPC derived by the server from the interfaces.
-func (c *CloudServerV2) VPCURI() string {
-	if c.response == nil || c.response.Properties.VPC == nil {
-		return ""
-	}
-	return strDeref(c.response.Properties.VPC.URI)
-}
-
-// PrivateIP returns the private address of the first interface.
-func (c *CloudServerV2) PrivateIP() string {
-	if c.response == nil {
-		return ""
-	}
-	return strDeref(c.response.Properties.PrivateIP)
-}
-
 // NetworkInterfaces returns the interfaces reported by the server.
 func (c *CloudServerV2) NetworkInterfaces() []types.CloudServerV2NetworkInterfaceResponse {
 	if c.response == nil {

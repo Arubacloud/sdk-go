@@ -388,17 +388,20 @@ func dbaasResponseShape(props map[string]any) {
 }
 
 // cloudServerResponseShape turns a Cloud Server 2.0 request body into the
-// response shape: flavor object, VPC and private IP derived from the
-// interfaces (all in vpcs/v1 here), userData never returned.
+// response shape: flavor object, VPC, subnet and private IP derived for each
+// interface (interface i in vpcs/v<i+1>), userData never returned.
 func cloudServerResponseShape(props map[string]any) {
 	props["flavor"] = map[string]any{"name": props["flavorName"]}
 	delete(props, "flavorName")
 	delete(props, "userData")
-	props["vpc"] = map[string]any{"uri": "/projects/p1/providers/Aruba.Network/vpcs/v1"}
-	if nics, ok := props["networkInterfaces"].([]any); ok && len(nics) > 0 {
-		props["privateIp"] = "10.20.60.10"
-		for i, n := range nics {
-			n.(map[string]any)["ips"] = []any{fmt.Sprintf("10.20.60.%d", 10+i)}
-		}
+	nics, _ := props["networkInterfaces"].([]any)
+	for i, n := range nics {
+		m, _ := n.(map[string]any)
+		vpc := fmt.Sprintf("/projects/p1/providers/Aruba.Network/vpcs/v%d", i+1)
+		ip := fmt.Sprintf("10.2%d.60.10", i)
+		m["vpc"] = map[string]any{"uri": vpc}
+		m["subnet"] = map[string]any{"uri": vpc + "/subnets/s1"}
+		m["privateIp"] = ip
+		m["ips"] = []any{ip}
 	}
 }
