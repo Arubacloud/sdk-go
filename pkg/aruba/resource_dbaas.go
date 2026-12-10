@@ -22,10 +22,12 @@ import (
 //     (the human-meaningful identifier on the response side).
 //   - Flavor: request emits Flavor.Name; response returns the full
 //     DBaaSFlavorResponse struct.
-//   - Networking: request emits 4 raw URI strings (VPCURI/SubnetURI/
-//     SecurityGroupURI/ElasticIPURI); response returns 4 *ReferenceResourceCommon
-//     objects. Read-back getters (VPC/Subnet/SecurityGroup/ElasticIP)
-//     prefer the response side, falling back to the locally-set URI.
+//   - Networking: request emits VPCURI/SubnetURI/SecurityGroupURI strings and
+//     ElasticIPURIs ([]string, api-version=1.1); response returns
+//     *ReferenceResourceCommon objects (and ElasticIPs slice on api-version=1.1,
+//     with fallback to legacy ElasticIP). Read-back getters
+//     (VPC/Subnet/SecurityGroup/ElasticIP) prefer the response side, falling
+//     back to the locally-set URI.
 //   - Zone: Go field is "Zone" but the wire JSON tag is "dataCenter".
 //   - Autoscaling: request emits {Enabled,AvailableSpace,StepSize};
 //     response returns {Status,AvailableSpace,StepSize,RuleID}.
@@ -150,7 +152,7 @@ func (d *DBaaS) WithSecurityGroup(sg Ref) *DBaaS {
 	return d.setSingleRef("WithSecurityGroup", sg, &d.securityGroupRef)
 }
 
-// WithElasticIP sets the elastic IP for this DBaaS via its URI. Wire field: ElasticIPURI.
+// WithElasticIP sets the elastic IP for this DBaaS via its URI. Wire field: ElasticIPURIs.
 func (d *DBaaS) WithElasticIP(eip Ref) *DBaaS {
 	return d.setSingleRef("WithElasticIP", eip, &d.elasticIPRef)
 }
@@ -369,6 +371,11 @@ func (d *DBaaS) SecurityGroup() string {
 
 // ElasticIP returns the elastic IP URI for this DBaaS instance, or "" if unset.
 func (d *DBaaS) ElasticIP() string {
+	if d.response != nil && d.response.Properties.Networking != nil {
+		if len(d.response.Properties.Networking.ElasticIPs) > 0 && d.response.Properties.Networking.ElasticIPs[0].URI != "" {
+			return d.response.Properties.Networking.ElasticIPs[0].URI
+		}
+	}
 	return dbaasNetworkingURI(d.response, func(n *types.DBaaSNetworkingResponse) *types.ReferenceResourceCommon { return n.ElasticIP }, d.elasticIPRef)
 }
 
@@ -416,8 +423,8 @@ func (d *DBaaS) toRequest() types.DBaaSRequest {
 		if d.securityGroupRef != nil {
 			net.SecurityGroupURI = d.securityGroupRef
 		}
-		if d.elasticIPRef != nil {
-			net.ElasticIPURI = d.elasticIPRef
+		if d.elasticIPRef != nil && *d.elasticIPRef != "" {
+			net.ElasticIPURIs = []string{*d.elasticIPRef}
 		}
 		props.Networking = net
 	}
@@ -484,7 +491,10 @@ func (d *DBaaS) fromResponse(resp *types.DBaaSResponse) {
 			v := resp.Properties.Networking.SecurityGroup.URI
 			d.securityGroupRef = &v
 		}
-		if resp.Properties.Networking.ElasticIP != nil && resp.Properties.Networking.ElasticIP.URI != "" {
+		if len(resp.Properties.Networking.ElasticIPs) > 0 && resp.Properties.Networking.ElasticIPs[0].URI != "" {
+			v := resp.Properties.Networking.ElasticIPs[0].URI
+			d.elasticIPRef = &v
+		} else if resp.Properties.Networking.ElasticIP != nil && resp.Properties.Networking.ElasticIP.URI != "" {
 			v := resp.Properties.Networking.ElasticIP.URI
 			d.elasticIPRef = &v
 		}

@@ -330,8 +330,11 @@ func TestDBaaS_ToRequestRoundTrip(t *testing.T) {
 	if req.Properties.Networking.SecurityGroupURI == nil || *req.Properties.Networking.SecurityGroupURI != "/sgs/sg" {
 		t.Errorf("Networking.SecurityGroupURI = %v", req.Properties.Networking.SecurityGroupURI)
 	}
-	if req.Properties.Networking.ElasticIPURI == nil || *req.Properties.Networking.ElasticIPURI != "/eips/e" {
-		t.Errorf("Networking.ElasticIPURI = %v", req.Properties.Networking.ElasticIPURI)
+	if len(req.Properties.Networking.ElasticIPURIs) != 1 || req.Properties.Networking.ElasticIPURIs[0] != "/eips/e" {
+		t.Errorf("Networking.ElasticIPURIs = %v, want [/eips/e]", req.Properties.Networking.ElasticIPURIs)
+	}
+	if req.Properties.Networking.ElasticIPURI != nil {
+		t.Errorf("Networking.ElasticIPURI = %v, want nil (v1.1 uses elasticIpUris)", req.Properties.Networking.ElasticIPURI)
 	}
 }
 
@@ -452,6 +455,24 @@ func TestDBaaS_FromResponseHydration(t *testing.T) {
 	}
 	if d.ProjectID() != "p" {
 		t.Errorf("ProjectID() = %q", d.ProjectID())
+	}
+}
+
+func TestDBaaS_FromResponseHydration_ElasticIPsV11(t *testing.T) {
+	d := &DBaaS{}
+	resp := dbaasTestResponse("db-1", "my-dbaas", "/projects/p/providers/Aruba.Database/dbaas/db-1")
+	resp.Properties.Networking.ElasticIP = nil
+	resp.Properties.Networking.ElasticIPs = []types.ReferenceResourceCommon{
+		{URI: "/eips/e-v11"},
+	}
+	d.fromResponse(resp)
+
+	if d.ElasticIP() != "/eips/e-v11" {
+		t.Errorf("ElasticIP() = %q, want /eips/e-v11", d.ElasticIP())
+	}
+	req := d.RawRequest()
+	if req.Properties.Networking == nil || len(req.Properties.Networking.ElasticIPURIs) != 1 || req.Properties.Networking.ElasticIPURIs[0] != "/eips/e-v11" {
+		t.Errorf("round-trip Networking.ElasticIPURIs = %v, want [/eips/e-v11]", req.Properties.Networking)
 	}
 }
 
