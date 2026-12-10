@@ -106,12 +106,13 @@ func (m *statusMixin) WaitUntilActive(ctx context.Context, opts ...WaitOption) e
 // WaitUntilReady blocks until the resource reaches any healthy settled state.
 // Use this when a caller does not care which steady state the resource lands in
 // — only that it is no longer transitioning. Succeeds on Active, Running,
-// Stopped, NotUsed, Reserved, InUse, or Used.
+// Stopped, Shutdown, NotUsed, Reserved, InUse, or Used.
 func (m *statusMixin) WaitUntilReady(ctx context.Context, opts ...WaitOption) error {
 	return m.WaitUntilStates(ctx, []types.State{
 		types.StateActive,
 		types.StateRunning,
 		types.StateStopped,
+		types.StateShutdown,
 		types.StateNotUsed,
 		types.StateReserved,
 		types.StateInUse,
