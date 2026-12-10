@@ -92,6 +92,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   parsed, a truncated excerpt of the raw body. (#361)
   **Note:** code that matches the exact text of `HTTPError.Error()` may need updating; use
   `StatusCode`, `ErrResp` or the new `IsNotFound` / `IsConflict` predicates instead.
+- **`DBaaS.WithElasticIP` does not attach the Elastic IP** (`pkg/aruba`, `pkg/types`,
+  `internal/clients/database`) — with `api-version=1.0` the DBaaS API silently ignores
+  `networking.elasticIpUri`, so the Elastic IP stayed `NotUsed` and the node reported
+  `floatingIp: "Not Assigned"`. DBaaS Create, Get, Update and List now use `api-version=1.1`
+  (Delete stays on `1.0`, which `1.1` rejects with HTTP 405); the wrapper sends
+  `networking.elasticIpUris` and reads `networking.elasticIps`, falling back to the legacy
+  `elasticIp` field. New fields: `DBaaSNetworkingRequest.ElasticIPURIs` and
+  `DBaaSNetworkingResponse.ElasticIPs`; the singular `ElasticIPURI` / `ElasticIP` are kept but
+  deprecated.
+  **Note:** low-level callers of the DBaaS client now get `api-version=1.1` by default: send
+  `ElasticIPURIs` instead of `ElasticIPURI`, and read `Networking.ElasticIPs` instead of
+  `Networking.ElasticIP`. (#366)
 
 ---
 

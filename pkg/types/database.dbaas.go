@@ -123,8 +123,11 @@ type DBaaSNetworkingRequest struct {
 	// Required when user has at least one VPC (with at least one subnet and a security group).
 	SecurityGroupURI *string `json:"securityGroupUri,omitempty"`
 
-	// ElasticIPURI The URI of the ElasticIP resource to bind to this DBaaS instance (nullable)
+	// ElasticIPURI The URI of the ElasticIP resource to bind to this DBaaS instance (api-version=1.0, deprecated)
 	ElasticIPURI *string `json:"elasticIpUri,omitempty"`
+
+	// ElasticIPURIs The list of ElasticIP URIs to bind to this DBaaS instance (api-version=1.1)
+	ElasticIPURIs []string `json:"elasticIpUris,omitempty"`
 }
 
 // DBaaSNetworkingResponse contains the network response information
@@ -138,8 +141,11 @@ type DBaaSNetworkingResponse struct {
 	// SecurityGroup Security group resource reference (nullable)
 	SecurityGroup *ReferenceResourceCommon `json:"securityGroup,omitempty"`
 
-	// ElasticIP Elastic IP resource reference (nullable)
+	// ElasticIP Elastic IP resource reference (api-version=1.0, deprecated)
 	ElasticIP *ReferenceResourceCommon `json:"elasticIp,omitempty"`
+
+	// ElasticIPs Elastic IP resource references (api-version=1.1)
+	ElasticIPs []ReferenceResourceCommon `json:"elasticIps,omitempty"`
 }
 
 // DBaaSAutoscalingRequest contains the autoscaling configuration
