@@ -1,11 +1,70 @@
 package types
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"sort"
+)
 
 // ValidationError is one field-level validation error (e.g. 400 payloads with an "errors" array).
+//
+// Depending on the API service, an element of the "errors" array uses either the
+// {"field", "message"} or the {"fieldName", "errorMessage"} keys; both are accepted when
+// unmarshalling. Marshalling always uses {"field", "message"}.
 type ValidationError struct {
 	Field   string `json:"field,omitempty"`
 	Message string `json:"message,omitempty"`
+}
+
+// UnmarshalJSON implements json.Unmarshaler, accepting both the {"field", "message"} and the
+// {"fieldName", "errorMessage"} key sets.
+func (v *ValidationError) UnmarshalJSON(data []byte) error {
+	var aux struct {
+		Field        string `json:"field"`
+		FieldName    string `json:"fieldName"`
+		Message      string `json:"message"`
+		ErrorMessage string `json:"errorMessage"`
+	}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	v.Field = aux.Field
+	if v.Field == "" {
+		v.Field = aux.FieldName
+	}
+	v.Message = aux.Message
+	if v.Message == "" {
+		v.Message = aux.ErrorMessage
+	}
+	return nil
+}
+
+// parseValidationErrors decodes the "errors" member of an error body, which the API returns
+// either as a list of objects (see ValidationError) or, from some endpoints, as an
+// ASP.NET-style map of field name to messages ({"Name": ["msg", ...]}). Map entries are
+// returned sorted by field name. ok is false when the shape is not recognised.
+func parseValidationErrors(raw json.RawMessage) (errs []ValidationError, ok bool) {
+	if len(raw) == 0 || string(raw) == "null" {
+		return nil, true
+	}
+	if err := json.Unmarshal(raw, &errs); err == nil {
+		return errs, true
+	}
+	var byField map[string][]string
+	if err := json.Unmarshal(raw, &byField); err != nil {
+		return nil, false
+	}
+	fields := make([]string, 0, len(byField))
+	for f := range byField {
+		fields = append(fields, f)
+	}
+	sort.Strings(fields)
+	errs = make([]ValidationError, 0, len(byField))
+	for _, f := range fields {
+		for _, m := range byField[f] {
+			errs = append(errs, ValidationError{Field: f, Message: m})
+		}
+	}
+	return errs, true
 }
 
 // ErrorResponse represents API error bodies: RFC 7807-style fields, optional validation errors, trace id,
@@ -43,7 +102,9 @@ type ErrorResponse struct {
 	// Instance A URI reference that identifies the specific occurrence of the problem (nullable)
 	Instance *string `json:"instance,omitempty"`
 
-	// Errors Field-level validation errors
+	// Errors Field-level validation errors. The API returns them as a list of
+	// {"field","message"} or {"fieldName","errorMessage"} objects, or as a map of field name to
+	// messages; all shapes are normalised to this list (map entries sorted by field name).
 	Errors []ValidationError `json:"errors,omitempty"`
 
 	// TraceID Correlation id for support / logging (e.g. W3C trace context), JSON key "traceId"
@@ -56,8 +117,11 @@ type ErrorResponse struct {
 // UnmarshalJSON implements json.Unmarshaler: typed fields plus unknown keys in Extensions.
 func (e *ErrorResponse) UnmarshalJSON(data []byte) error {
 	type Alias ErrorResponse
+	// Errors is decoded separately: its shape varies between API services (see
+	// parseValidationErrors) and an unexpected shape must not discard the whole body.
 	aux := &struct {
 		*Alias
+		Errors json.RawMessage `json:"errors,omitempty"`
 	}{
 		Alias: (*Alias)(e),
 	}
@@ -70,6 +134,8 @@ func (e *ErrorResponse) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &aux); err != nil {
 		return err
 	}
+	errs, errsOK := parseValidationErrors(aux.Errors)
+	e.Errors = errs
 
 	e.Extensions = make(map[string]interface{})
 	knownFields := map[string]bool{
@@ -86,6 +152,10 @@ func (e *ErrorResponse) UnmarshalJSON(data []byte) error {
 		if !knownFields[key] {
 			e.Extensions[key] = value
 		}
+	}
+	if !errsOK {
+		// Unrecognised "errors" shape: keep it available to callers instead of dropping it.
+		e.Extensions["errors"] = raw["errors"]
 	}
 
 	return nil

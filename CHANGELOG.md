@@ -76,6 +76,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   target, so as a settled non-target state it made `WaitUntilReady` return a terminal error.
   `StateShutdown` is now one of the `WaitUntilReady` targets, and the `WaitUntilStates` example
   in the async docs waits for `StateShutdown` as well as `StateStopped` after `PowerOff`.
+- **Validation errors lost for some API error bodies** (`pkg/types`, `pkg/aruba`) — depending on
+  the service, the `errors` member of an error body is a list of `{"field","message"}`, a list of
+  `{"fieldName","errorMessage"}` or an ASP.NET-style map `{"Name":["message", ...]}`. Only the
+  first shape was decoded: the second produced empty entries, and the map made the whole
+  `ErrorResponse` fail to unmarshal, so `HTTPError.ErrResp` was `nil` and the title, detail and
+  trace id were lost as well.
+  Fix: `ValidationError` accepts both key sets, `ErrorResponse` normalises the list and map shapes
+  into `Errors` (map entries sorted by field name), and an unrecognised shape no longer fails the
+  decoding (it is kept in `Extensions["errors"]`).
+- **`HTTPError.Error()` hides the cause of validation errors** (`pkg/aruba`) — the message only
+  carried the status, title and detail, e.g. `HTTP 400: One or more validation errors occurred.`
+  It now also includes the field-level errors and the trace id
+  (`... [Name: length must be maximum 50] (traceId 00-...)`) and, when the body could not be
+  parsed, a truncated excerpt of the raw body.
 
 ---
 
