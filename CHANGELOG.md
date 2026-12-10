@@ -35,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   provisioning dev or cost-sensitive clusters now have a direct SDK path.
   `HighlyAvailable()` is kept as an alias for `WithHA(true)` — no change to existing call sites. (#358)
 
+- **`StateShutdown` constant** (`pkg/types`, `pkg/aruba`) — the API reports a powered-off Cloud
+  Server as `"Shutdown"`, a state the SDK did not define. It is a settled state that belongs to
+  no predicate set (like `StateStopped`), and it is aliased as `aruba.StateShutdown`.
+
 ### Fixed
 
 - **Cloud server associate/attach requests omit the empty list** (`pkg/aruba`, `pkg/types`) —
@@ -46,6 +50,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `"The ElasticIPsToDisassociate field is required"`.
   Fix: the eight list fields no longer use `omitempty`, and the helper always returns a non-nil
   slice, so the unused side is sent as `[]`.
+- **`WaitUntilReady` fails on a powered-off Cloud Server** (`pkg/aruba`) — `"Shutdown"` was not a
+  target, so as a settled non-target state it made `WaitUntilReady` return a terminal error.
+  `StateShutdown` is now one of the `WaitUntilReady` targets, and the `WaitUntilStates` example
+  in the async docs waits for `StateShutdown` as well as `StateStopped` after `PowerOff`.
 
 ---
 
