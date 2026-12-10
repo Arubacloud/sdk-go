@@ -17,6 +17,7 @@ const (
 	StateActive   State = "Active"
 	StateRunning  State = "Running"
 	StateStopped  State = "Stopped"
+	StateShutdown State = "Shutdown" // powered-off cloud server (e.g. after PowerOff)
 	StateNotUsed  State = "NotUsed"  // free to be bound
 	StateReserved State = "Reserved" // bound as a dependency, not actively in use
 	StateInUse    State = "InUse"

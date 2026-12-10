@@ -35,8 +35,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   provisioning dev or cost-sensitive clusters now have a direct SDK path.
   `HighlyAvailable()` is kept as an alias for `WithHA(true)` — no change to existing call sites. (#358)
 
+- **`StateShutdown` constant** (`pkg/types`, `pkg/aruba`) — the API reports a powered-off Cloud
+  Server as `"Shutdown"`, a state the SDK did not define. It is a settled state that belongs to
+  no predicate set (like `StateStopped`), and it is aliased as `aruba.StateShutdown`.
+
+- **`StatusCode(err)`, `IsNotFound(err)` and `IsConflict(err)`** (`pkg/aruba`) — helpers on top of
+  `*HTTPError` that look through wrapped errors (`errors.As`): `StatusCode` returns the HTTP status
+  or `0` for non-HTTP errors, `IsNotFound` reports a 404, and `IsConflict` reports a 409, 412 or
+  423 (the current state of the resource prevents the request; retrying later may succeed).
+  `WaitUntilGone` now uses `IsNotFound`.
+
+- **`ProjectRef`, `CloudServerRef`, `KeyPairRef`, `BlockStorageRef` and `SnapshotRef`** (`pkg/aruba`) —
+  `Ref` constructors from IDs, completing the existing `VPCRef`, `SubnetRef`, `ElasticIPRef`, … set.
+  Callers no longer need to format these URIs by hand with `aruba.URI(fmt.Sprintf(...))`.
+- **`IDFromURI(uri, resourceType)`** (`pkg/aruba`) — returns the ID that follows a collection
+  segment in a resource URI (e.g. `aruba.IDFromURI(cs.BootVolume(), "blockStorages")`), for the
+  references that the API returns as URIs (`CloudServer.BootVolume()`, `CloudServer.VPC()`,
+  `ElasticIP.AssociatedResourceURI()`, `BlockStorage.LinkedResources()`, …). It reuses the URI
+  parsing already used internally to resolve `Ref`s.
+
+- **`Options.WithTimeout(d)`** (`pkg/aruba`) — sets the maximum duration of every API request
+  (`http.Client.Timeout`). Without it, the SDK uses `http.DefaultClient`, which has no timeout, so a
+  stalled connection is bounded only by the request context; until now the only way to set a
+  timeout was to inject a whole `*http.Client` with `WithCustomHTTPClient`. When both are used, the
+  timeout is applied to a copy of the injected client (the caller's client and
+  `http.DefaultClient` are never modified). A negative value is rejected by option validation.
+
 ### Fixed
 
+- **Cloud server associate/attach requests omit the empty list** (`pkg/aruba`, `pkg/types`) —
+  the `associateDisassociateSubnets`, `associateDisassociateSecurityGroups`,
+  `associateDisassociateElasticIPs` and `attachDetachDataVolumes` endpoints require both lists in
+  the request body, but the request types tagged them `omitempty` and `cloudServerStringsToCommon`
+  returned `nil` for an empty input. Calling only one side (e.g. `AssociateElasticIPs` without
+  `DisassociateElasticIPs`) therefore failed with HTTP 400
+  `"The ElasticIPsToDisassociate field is required"`.
+  Fix: the eight list fields no longer use `omitempty`, and the helper always returns a non-nil
+  slice, so the unused side is sent as `[]`.
+- **`WaitUntilReady` fails on a powered-off Cloud Server** (`pkg/aruba`) — `"Shutdown"` was not a
+  target, so as a settled non-target state it made `WaitUntilReady` return a terminal error.
+  `StateShutdown` is now one of the `WaitUntilReady` targets, and the `WaitUntilStates` example
+  in the async docs waits for `StateShutdown` as well as `StateStopped` after `PowerOff`.
 - **Validation errors lost for some API error bodies** (`pkg/types`, `pkg/aruba`) — depending on
   the service, the `errors` member of an error body is a list of `{"field","message"}`, a list of
   `{"fieldName","errorMessage"}` or an ASP.NET-style map `{"Name":["message", ...]}`. Only the

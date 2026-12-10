@@ -1293,8 +1293,9 @@ func TestCloudServer_HasMetadataChanges_TagsChanged(t *testing.T) {
 // --------------------------------------------------------------------------
 
 func TestCloudServerStringsToCommon_NilInput(t *testing.T) {
-	if got := cloudServerStringsToCommon(nil); got != nil {
-		t.Errorf("expected nil for nil input, got %v", got)
+	got := cloudServerStringsToCommon(nil)
+	if got == nil || len(got) != 0 {
+		t.Errorf("expected a non-nil empty slice for nil input, got %#v", got)
 	}
 }
 
@@ -1530,6 +1531,98 @@ func TestCloudServersClientAdapter_Update_DataVolumesDispatch(t *testing.T) {
 	}
 	if len(gotBody.VolumesToDetach) != 1 || gotBody.VolumesToDetach[0].URI != "/vols/v-old" {
 		t.Errorf("VolumesToDetach = %v", gotBody.VolumesToDetach)
+	}
+}
+
+// The associate/disassociate and attach/detach endpoints require both lists in the body:
+// when only one side is queued, the other must be sent as an empty list, not omitted.
+func TestCloudServersClientAdapter_Update_SendsBothLists(t *testing.T) {
+	tests := []struct {
+		name     string
+		queue    func(cs *CloudServer)
+		path     string
+		wantKeys map[string]int // JSON key -> expected list length
+	}{
+		{
+			name:     "associate subnets only",
+			queue:    func(cs *CloudServer) { cs.AssociateSubnets(URI("/subnets/sn-1")) },
+			path:     "associateDisassociateSubnets",
+			wantKeys: map[string]int{"subnetsToAssociate": 1, "subnetsToDisassociate": 0},
+		},
+		{
+			name:     "disassociate security groups only",
+			queue:    func(cs *CloudServer) { cs.DisassociateSecurityGroups(URI("/sgs/sg-1")) },
+			path:     "associateDisassociateSecurityGroups",
+			wantKeys: map[string]int{"securityGroupsToAssociate": 0, "securityGroupsToDisassociate": 1},
+		},
+		{
+			name:     "associate elastic IPs only",
+			queue:    func(cs *CloudServer) { cs.AssociateElasticIPs(URI("/eips/eip-1")) },
+			path:     "associateDisassociateElasticIPs",
+			wantKeys: map[string]int{"elasticIPsToAssociate": 1, "elasticIPsToDisassociate": 0},
+		},
+		{
+			name:     "disassociate elastic IPs only",
+			queue:    func(cs *CloudServer) { cs.DisassociateElasticIPs(URI("/eips/eip-1")) },
+			path:     "associateDisassociateElasticIPs",
+			wantKeys: map[string]int{"elasticIPsToAssociate": 0, "elasticIPsToDisassociate": 1},
+		},
+		{
+			name:     "attach data volumes only",
+			queue:    func(cs *CloudServer) { cs.AttachDataVolumes(URI("/vols/v-1")) },
+			path:     "attachDetachDataVolumes",
+			wantKeys: map[string]int{"volumesToAttach": 1, "volumesToDetach": 0},
+		},
+		{
+			name:     "detach data volumes only",
+			queue:    func(cs *CloudServer) { cs.DetachDataVolumes(URI("/vols/v-1")) },
+			path:     "attachDetachDataVolumes",
+			wantKeys: map[string]int{"volumesToAttach": 0, "volumesToDetach": 1},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var capturedPath string
+			var body map[string]json.RawMessage
+			adapter := buildCloudServersTestAdapter(t, func(w http.ResponseWriter, r *http.Request) {
+				capturedPath = r.URL.Path
+				_ = json.NewDecoder(r.Body).Decode(&body)
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusAccepted)
+				fmt.Fprint(w, cloudServerSuccessBody)
+			})
+
+			cs := &CloudServer{}
+			cs.fromResponse(cloudServerTestResponse("cs-1", "my-server", "/projects/p/providers/Aruba.Compute/cloudServers/cs-1"))
+			cs.projectID = "p"
+			tt.queue(cs)
+
+			if _, err := adapter.Update(context.Background(), cs); err != nil {
+				t.Fatalf("Update error: %v", err)
+			}
+			if !containsSubstring(capturedPath, tt.path) {
+				t.Fatalf("path %q should contain %q", capturedPath, tt.path)
+			}
+			for key, wantLen := range tt.wantKeys {
+				raw, ok := body[key]
+				if !ok {
+					t.Errorf("body is missing %q: %v", key, body)
+					continue
+				}
+				var list []types.ReferenceResourceCommon
+				if string(raw) == "null" {
+					t.Errorf("%q is null, want a list", key)
+					continue
+				}
+				if err := json.Unmarshal(raw, &list); err != nil {
+					t.Errorf("%q is not a list: %s", key, raw)
+					continue
+				}
+				if len(list) != wantLen {
+					t.Errorf("%q has %d entries, want %d", key, len(list), wantLen)
+				}
+			}
+		})
 	}
 }
 

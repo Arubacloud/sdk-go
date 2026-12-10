@@ -248,7 +248,7 @@ func TestWaitUntilStates_CustomTarget(t *testing.T) {
 
 func TestWaitUntilReady_HappyPath(t *testing.T) {
 	for _, target := range []types.State{
-		types.StateActive, types.StateRunning, types.StateStopped,
+		types.StateActive, types.StateRunning, types.StateStopped, types.StateShutdown,
 		types.StateNotUsed, types.StateReserved, types.StateInUse, types.StateUsed,
 	} {
 		target := target
