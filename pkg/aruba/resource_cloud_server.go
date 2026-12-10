@@ -9,6 +9,11 @@ import (
 	"github.com/Arubacloud/sdk-go/pkg/types"
 )
 
+// CloudServerRef returns a Ref that points to the CloudServer with the given IDs.
+func CloudServerRef(projectID, cloudServerID string) Ref {
+	return URI(fmt.Sprintf("/projects/%s/providers/Aruba.Compute/cloudServers/%s", projectID, cloudServerID))
+}
+
 // ---- Wrapper ----
 
 // CloudServer is the wrapper for an Aruba Cloud Compute server (a direct child of a Project).

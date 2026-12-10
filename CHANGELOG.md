@@ -45,6 +45,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   423 (the current state of the resource prevents the request; retrying later may succeed).
   `WaitUntilGone` now uses `IsNotFound`.
 
+- **`ProjectRef`, `CloudServerRef`, `KeyPairRef`, `BlockStorageRef` and `SnapshotRef`** (`pkg/aruba`) —
+  `Ref` constructors from IDs, completing the existing `VPCRef`, `SubnetRef`, `ElasticIPRef`, … set.
+  Callers no longer need to format these URIs by hand with `aruba.URI(fmt.Sprintf(...))`.
+- **`IDFromURI(uri, resourceType)`** (`pkg/aruba`) — returns the ID that follows a collection
+  segment in a resource URI (e.g. `aruba.IDFromURI(cs.BootVolume(), "blockStorages")`), for the
+  references that the API returns as URIs (`CloudServer.BootVolume()`, `CloudServer.VPC()`,
+  `ElasticIP.AssociatedResourceURI()`, `BlockStorage.LinkedResources()`, …). It reuses the URI
+  parsing already used internally to resolve `Ref`s.
+
 ### Fixed
 
 - **Cloud server associate/attach requests omit the empty list** (`pkg/aruba`, `pkg/types`) —

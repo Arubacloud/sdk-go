@@ -20,6 +20,19 @@ type Ref interface {
 	ID() string
 }
 
+// IDFromURI returns the ID that follows the resourceType segment in an Aruba Cloud resource
+// URI, or "" when the URI has no such segment. resourceType is the collection name as it
+// appears in the URI (e.g. "cloudServers", "blockStorages", "vpcs", "subnets", "elasticIps").
+//
+// Use it to read the IDs referenced by a resource, which the API returns as URIs (e.g.
+// CloudServer.BootVolume(), CloudServer.VPC(), ElasticIP.AssociatedResourceURI()):
+//
+//	volumeID := aruba.IDFromURI(cs.BootVolume(), "blockStorages")
+//	projectID := aruba.IDFromURI(cs.BootVolume(), "projects")
+func IDFromURI(uri, resourceType string) string {
+	return parseURIIDs(uri)[resourceType]
+}
+
 // uriRef is an opaque Ref backed by a raw URI string.
 type uriRef struct{ uri string }
 
