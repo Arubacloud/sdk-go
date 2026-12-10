@@ -1,0 +1,78 @@
+name: Docs Translations
+
+# Fails a pull request that changes an English docs page without changing its Italian
+# translation under docs/website/i18n/it/docusaurus-plugin-content-docs/current/.
+# The Italian site shows an untranslated page in English, so a missing update is easy to miss.
+# When the change needs no translation (e.g. a typo fix in a code sample), a maintainer can add
+# the `i18n-skip` label to the pull request.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/website/docs/**'
+      - 'docs/website/i18n/it/docusaurus-plugin-content-docs/current/**'
+      - '.github/workflows/docs-i18n.yml'
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Italian translation
+    runs-on: ubuntu-latest
+    # Versioned docs PRs opened by the release workflow only copy existing pages.
+    if: ${{ !startsWith(github.head_ref, 'docs/version-') }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check that changed English pages have their Italian translation updated
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SKIP: ${{ contains(github.event.pull_request.labels.*.name, 'i18n-skip') }}
+        run: |
+          set -euo pipefail
+          EN_DIR=docs/website/docs
+          IT_DIR=docs/website/i18n/it/docusaurus-plugin-content-docs/current
+
+          changed=$(git diff --name-only --diff-filter=AM "$BASE_SHA...$HEAD_SHA")
+          missing=()
+          # changelog.md is generated from CHANGELOG.md and not translated.
+          for en in $(grep -E "^$EN_DIR/[^/]+\.mdx?$" <<<"$changed" | grep -v '/changelog\.md$' || true); do
+            it="$IT_DIR/${en#"$EN_DIR/"}"
+            if ! grep -qxF "$it" <<<"$changed"; then
+              missing+=("$en|$it")
+            fi
+          done
+
+          if [ ${#missing[@]} -eq 0 ]; then
+            echo "✓ Every changed English page has its Italian translation updated"
+            exit 0
+          fi
+
+          {
+            echo "### English docs changed without their Italian translation"
+            echo
+            echo "| English page | Italian translation to update |"
+            echo "|---|---|"
+            for m in "${missing[@]}"; do echo "| \`${m%%|*}\` | \`${m#*|}\` |"; done
+            echo
+            echo "Update the Italian pages in the same pull request. If the change needs no translation, a maintainer can add the \`i18n-skip\` label."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          level=error
+          [ "$SKIP" = "true" ] && level=warning
+          for m in "${missing[@]}"; do
+            echo "::$level file=${m%%|*}::Changed without updating its Italian translation ${m#*|}"
+          done
+
+          if [ "$SKIP" = "true" ]; then
+            echo "Italian translation not updated, accepted because of the i18n-skip label"
+            exit 0
+          fi
+          exit 1

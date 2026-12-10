@@ -6,12 +6,14 @@ on:
     paths:
       - 'docs/website/**'
       - 'docs/**/*.md'
+      - 'CHANGELOG.md'
       - '.github/workflows/docs.yml'
   pull_request:
     branches: [main]
     paths:
       - 'docs/website/**'
       - 'docs/**/*.md'
+      - 'CHANGELOG.md'
       - '.github/workflows/docs.yml'
     types: [opened, synchronize, reopened]
   workflow_dispatch:
@@ -51,6 +53,10 @@ jobs:
     - name: Install dependencies
       working-directory: docs/website
       run: npm ci
+
+    - name: Generate changelog page from CHANGELOG.md
+      working-directory: docs/website
+      run: npm run sync-changelog
 
     - name: Sync versions.json with existing docs
       working-directory: docs/website
@@ -172,6 +178,10 @@ jobs:
     - name: Install dependencies
       working-directory: docs/website
       run: npm ci
+
+    - name: Generate changelog page from CHANGELOG.md
+      working-directory: docs/website
+      run: npm run sync-changelog
 
     - name: Remove versioned docs for PR check
       working-directory: docs/website
