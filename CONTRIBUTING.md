@@ -71,12 +71,14 @@ This re-runs the example in `delete` mode, streams output to the terminal
 
 ## CI / acceptance test pipeline
 
-The repository has three GitHub Actions workflows:
+The repository has these GitHub Actions workflows:
 
 | Workflow | File | Trigger |
 |---|---|---|
 | CI (unit tests, lint, build, security) | `.github/workflows/ci.yml` | push / PR to `main` or `develop` |
-| Docs | `.github/workflows/docs.yml` | push to `main` |
+| Docs (build, deploy to GitHub Pages) | `.github/workflows/docs.yml` | push / PR to `main` changing the docs or `CHANGELOG.md` |
+| Docs translations (Italian pages updated with the English ones) | `.github/workflows/docs-i18n.yml` | PR to `main` changing the docs |
+| Versioned docs (opens the `docs: add version X.Y.Z` PR) | `.github/workflows/docs-version.yml` | GitHub release published or edited |
 | **Acceptance tests (E2E)** | `.github/workflows/e2e.yml` | **manual only** |
 
 ### Running the acceptance pipeline

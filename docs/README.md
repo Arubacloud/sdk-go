@@ -97,16 +97,18 @@ When you release a new version of the SDK:
    - Remove `disableVersioning: true,` from the docs configuration
    - Uncomment the `docsVersionDropdown` in the navbar items
 
-2. Create a git tag with the version number (e.g., `v1.0.0`):
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
+2. Publish a GitHub release whose tag is the version with a `v` prefix (e.g., `v1.0.0`).
+   See "Releasing" in `ai/DEVEX.md` for the full release procedure.
 
-3. The GitHub Actions workflow will automatically:
-   - Extract the version from the tag
-   - Create a versioned copy of the current documentation
-   - Commit the versioned docs to the main branch
+3. The `docs-version.yml` workflow will automatically:
+   - Extract the version from the release tag
+   - Regenerate the changelog page from `CHANGELOG.md`
+   - Create a versioned copy of the current documentation and its Italian translation
+   - Open a pull request `docs: add version <version>` from the branch `docs/version-<version>`
+
+4. Review and merge that pull request. If the branch `docs/version-<version>` already exists
+   (for example because the release was edited), the workflow leaves it untouched; delete the
+   branch and re-run the workflow to regenerate it.
 
 Alternatively, you can create a version manually:
 
@@ -120,9 +122,11 @@ npm run version 1.0.0
 ```
 
 This will:
+- Regenerate the changelog page from `CHANGELOG.md`
 - Copy the current `docs/` content to `versioned_docs/version-1.0.0/`
 - Create a versioned sidebar at `versioned_sidebars/version-1.0.0-sidebars.json`
 - Update `versions.json` with the new version
+- Create the Italian translation of the new version (see below)
 
 ### Version Structure
 
@@ -133,17 +137,40 @@ This will:
 
 The navbar includes a version dropdown that allows users to switch between different documentation versions.
 
-### Syncing Italian Translations for All Versions
+### Italian Translations
 
-The site is available in English (default) and Italian. When you add a new version (e.g. after running the release workflow or `npm run version`), Italian content for that version must be created so the Italian locale does not fall back to English.
+The site is available in English (default) and Italian. When an Italian page is missing,
+Docusaurus silently shows the English one, so translations must be kept up to date by hand:
 
-From the `docs/website` directory, run:
+- **Current docs**: every change to a page in `docs/` must update its Italian translation in
+  `i18n/it/docusaurus-plugin-content-docs/current/` in the same pull request. The
+  `docs-i18n.yml` workflow fails a pull request that does not; when a change needs no translation,
+  a maintainer can add the `i18n-skip` label.
+- **Versions**: each version needs its own folder
+  `i18n/it/docusaurus-plugin-content-docs/version-<version>/` with the translated pages and a
+  `version-<version>.json` (version label, badge and sidebar category labels). From the
+  `docs/website` directory, run:
+
+  ```bash
+  npm run sync-version-translations
+  ```
+
+  This creates the folder of every version listed in `versions.json` that has none, by copying
+  the current Italian docs. Existing folders are left untouched: the translation of a released
+  version is frozen. `npm run version` and the release workflow run it automatically.
+
+### Changelog Page
+
+The docs changelog page is generated from the repository's `CHANGELOG.md`; do not edit
+`docs/changelog.md` by hand. From the `docs/website` directory, run:
 
 ```bash
-npm run sync-version-translations
+npm run sync-changelog
 ```
 
-This copies the current Italian docs from `i18n/it/docusaurus-plugin-content-docs/current/` to each version listed in `versions.json` (e.g. `version-0.1.16`, `version-0.1.17`, …). Run it after adding a new version so every release has Italian content.
+It writes `docs/changelog.md` and its Italian copy (the changelog is not translated), adapting the
+content to MDX (HTML comments are dropped and `<https://...>` links become `[url](url)`). The build
+jobs of `docs.yml` and `npm run version` run it automatically.
 
 ## Deployment
 
@@ -154,11 +181,15 @@ The documentation is automatically deployed to GitHub Pages when changes are pus
 The documentation has two GitHub Actions workflows:
 
 1. **docs.yml**: Builds, tests, and deploys the documentation
-   - Runs on pushes to `main` and pull requests
-   - Tests for broken links and validates markdown
+   - Runs on pushes to `main` and pull requests that change the docs or `CHANGELOG.md`
+   - Generates the changelog page, tests for broken links and validates markdown
    - Deploys to GitHub Pages on `main` branch
 
 2. **docs-version.yml**: Creates versioned documentation
-   - Triggers on version tags (e.g., `v1.0.0`)
-   - Creates a versioned copy of the documentation
-   - Commits the versioned docs back to the repository
+   - Triggers when a GitHub release is published or edited
+   - Creates a versioned copy of the documentation and its Italian translation
+   - Opens a pull request with the versioned docs
+
+3. **docs-i18n.yml**: Checks the Italian translations
+   - Runs on pull requests that change the docs
+   - Fails when an English page changes without its Italian translation (`i18n-skip` label to bypass)
