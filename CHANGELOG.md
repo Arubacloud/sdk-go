@@ -39,6 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   Server as `"Shutdown"`, a state the SDK did not define. It is a settled state that belongs to
   no predicate set (like `StateStopped`), and it is aliased as `aruba.StateShutdown`.
 
+- **`StatusCode(err)`, `IsNotFound(err)` and `IsConflict(err)`** (`pkg/aruba`) — helpers on top of
+  `*HTTPError` that look through wrapped errors (`errors.As`): `StatusCode` returns the HTTP status
+  or `0` for non-HTTP errors, `IsNotFound` reports a 404, and `IsConflict` reports a 409, 412 or
+  423 (the current state of the resource prevents the request; retrying later may succeed).
+  `WaitUntilGone` now uses `IsNotFound`.
+
 ### Fixed
 
 - **Cloud server associate/attach requests omit the empty list** (`pkg/aruba`, `pkg/types`) —
