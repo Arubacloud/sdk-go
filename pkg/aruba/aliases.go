@@ -252,6 +252,7 @@ const (
 	StateActive   = types.StateActive   // settled: resource is active and serving
 	StateRunning  = types.StateRunning  // settled: resource is running
 	StateStopped  = types.StateStopped  // settled: resource is stopped
+	StateShutdown = types.StateShutdown // settled: cloud server is powered off
 	StateNotUsed  = types.StateNotUsed  // settled: resource is free to be bound
 	StateReserved = types.StateReserved // settled + bound: reserved as a dependency, not actively in use
 	StateInUse    = types.StateInUse    // settled + bound + operational: actively attached or consumed

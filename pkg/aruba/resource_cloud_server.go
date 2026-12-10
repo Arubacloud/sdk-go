@@ -501,10 +501,9 @@ func (cs *CloudServer) hasMetadataChanges() bool {
 }
 
 // cloudServerStringsToCommon converts URI strings to ReferenceResourceCommon, skipping empty strings.
+// It never returns nil: the associate/disassociate and attach/detach endpoints require both lists
+// in the request body, so an empty list must be serialised as [] rather than null.
 func cloudServerStringsToCommon(uris []string) []types.ReferenceResourceCommon {
-	if len(uris) == 0 {
-		return nil
-	}
 	out := make([]types.ReferenceResourceCommon, 0, len(uris))
 	for _, u := range uris {
 		if u != "" {

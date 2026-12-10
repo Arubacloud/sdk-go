@@ -32,7 +32,7 @@ func TestState_IsTransitory(t *testing.T) {
 	}
 
 	settled := []types.State{
-		types.StateActive, types.StateRunning, types.StateStopped,
+		types.StateActive, types.StateRunning, types.StateStopped, types.StateShutdown,
 		types.StateNotUsed, types.StateReserved, types.StateInUse, types.StateUsed,
 		types.StateDeleted, types.StateFailed, types.StateError, types.StateDisabled,
 	}
@@ -61,7 +61,7 @@ func TestState_IsFailure(t *testing.T) {
 	}
 
 	nonFailures := []types.State{
-		types.StateActive, types.StateRunning, types.StateStopped,
+		types.StateActive, types.StateRunning, types.StateStopped, types.StateShutdown,
 		types.StateNotUsed, types.StateReserved, types.StateInUse, types.StateUsed,
 	}
 	for _, s := range nonFailures {
@@ -80,7 +80,7 @@ func TestState_IsBound(t *testing.T) {
 	}
 
 	free := []types.State{
-		types.StateActive, types.StateRunning, types.StateStopped,
+		types.StateActive, types.StateRunning, types.StateStopped, types.StateShutdown,
 		types.StateNotUsed, types.StateDeleted,
 		types.StateFailed, types.StateError, types.StateDisabled,
 	}
@@ -98,7 +98,7 @@ func TestState_IsAvailable(t *testing.T) {
 
 	notAvailable := []types.State{
 		types.StateActive, types.StateRunning, types.StateReserved,
-		types.StateInUse, types.StateUsed, types.StateStopped,
+		types.StateInUse, types.StateUsed, types.StateStopped, types.StateShutdown,
 		types.StateDeleted, types.StateFailed,
 	}
 	for _, s := range notAvailable {
@@ -119,7 +119,7 @@ func TestState_IsOperational(t *testing.T) {
 	}
 
 	nonOperational := []types.State{
-		types.StateStopped, types.StateNotUsed, types.StateReserved,
+		types.StateStopped, types.StateShutdown, types.StateNotUsed, types.StateReserved,
 		types.StateDeleted, types.StateFailed, types.StateError, types.StateDisabled,
 	}
 	for _, s := range nonOperational {
@@ -169,7 +169,7 @@ func TestState_UnknownAndEmpty(t *testing.T) {
 }
 
 func TestState_DeletedAndStopped_NoSet(t *testing.T) {
-	for _, s := range []types.State{types.StateDeleted, types.StateStopped} {
+	for _, s := range []types.State{types.StateDeleted, types.StateStopped, types.StateShutdown} {
 		if s.IsTransitory() || s.IsFailure() || s.IsBound() || s.IsAvailable() || s.IsOperational() {
 			t.Errorf("State %q should belong to no predicate set", s)
 		}
