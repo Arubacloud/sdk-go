@@ -125,8 +125,8 @@ func TestListDBaaS(t *testing.T) {
 
 	t.Run("nil params injects default api-version", func(t *testing.T) {
 		server := testutil.NewMockServer(t, func(w http.ResponseWriter, r *http.Request) {
-			if got := r.URL.Query().Get("api-version"); got != "1.0" {
-				t.Errorf("expected api-version=1.0, got %q", got)
+			if got := r.URL.Query().Get("api-version"); got != "1.1" {
+				t.Errorf("expected api-version=1.1, got %q", got)
 			}
 			w.WriteHeader(http.StatusOK)
 			fmt.Fprint(w, `{"total":0,"values":[]}`)
@@ -259,8 +259,8 @@ func TestGetDBaaS(t *testing.T) {
 
 	t.Run("nil params injects default api-version", func(t *testing.T) {
 		server := testutil.NewMockServer(t, func(w http.ResponseWriter, r *http.Request) {
-			if got := r.URL.Query().Get("api-version"); got != "1.0" {
-				t.Errorf("expected api-version=1.0, got %q", got)
+			if got := r.URL.Query().Get("api-version"); got != "1.1" {
+				t.Errorf("expected api-version=1.1, got %q", got)
 			}
 			w.WriteHeader(http.StatusOK)
 			fmt.Fprint(w, `{}`)
@@ -395,8 +395,8 @@ func TestCreateDBaaS(t *testing.T) {
 
 	t.Run("nil params injects default api-version", func(t *testing.T) {
 		server := testutil.NewMockServer(t, func(w http.ResponseWriter, r *http.Request) {
-			if got := r.URL.Query().Get("api-version"); got != "1.0" {
-				t.Errorf("expected api-version=1.0, got %q", got)
+			if got := r.URL.Query().Get("api-version"); got != "1.1" {
+				t.Errorf("expected api-version=1.1, got %q", got)
 			}
 			w.WriteHeader(http.StatusCreated)
 			fmt.Fprint(w, `{"metadata":{"id":"x","uri":"/x","name":"x"}}`)
@@ -580,8 +580,8 @@ func TestUpdateDBaaS(t *testing.T) {
 
 	t.Run("nil params injects default api-version", func(t *testing.T) {
 		server := testutil.NewMockServer(t, func(w http.ResponseWriter, r *http.Request) {
-			if got := r.URL.Query().Get("api-version"); got != "1.0" {
-				t.Errorf("expected api-version=1.0, got %q", got)
+			if got := r.URL.Query().Get("api-version"); got != "1.1" {
+				t.Errorf("expected api-version=1.1, got %q", got)
 			}
 			w.WriteHeader(http.StatusOK)
 			fmt.Fprint(w, `{}`)
