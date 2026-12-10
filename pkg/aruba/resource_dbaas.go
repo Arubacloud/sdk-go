@@ -371,12 +371,7 @@ func (d *DBaaS) SecurityGroup() string {
 
 // ElasticIP returns the elastic IP URI for this DBaaS instance, or "" if unset.
 func (d *DBaaS) ElasticIP() string {
-	if d.response != nil && d.response.Properties.Networking != nil {
-		if len(d.response.Properties.Networking.ElasticIPs) > 0 && d.response.Properties.Networking.ElasticIPs[0].URI != "" {
-			return d.response.Properties.Networking.ElasticIPs[0].URI
-		}
-	}
-	return dbaasNetworkingURI(d.response, func(n *types.DBaaSNetworkingResponse) *types.ReferenceResourceCommon { return n.ElasticIP }, d.elasticIPRef)
+	return dbaasNetworkingURI(d.response, dbaasElasticIPReference, d.elasticIPRef)
 }
 
 // Wire converters
@@ -491,11 +486,8 @@ func (d *DBaaS) fromResponse(resp *types.DBaaSResponse) {
 			v := resp.Properties.Networking.SecurityGroup.URI
 			d.securityGroupRef = &v
 		}
-		if len(resp.Properties.Networking.ElasticIPs) > 0 && resp.Properties.Networking.ElasticIPs[0].URI != "" {
-			v := resp.Properties.Networking.ElasticIPs[0].URI
-			d.elasticIPRef = &v
-		} else if resp.Properties.Networking.ElasticIP != nil && resp.Properties.Networking.ElasticIP.URI != "" {
-			v := resp.Properties.Networking.ElasticIP.URI
+		if eip := dbaasElasticIPReference(resp.Properties.Networking); eip != nil && eip.URI != "" {
+			v := eip.URI
 			d.elasticIPRef = &v
 		}
 	}
@@ -542,6 +534,16 @@ func dbaasNetworkingURI(resp *types.DBaaSResponse, pick func(*types.DBaaSNetwork
 		}
 	}
 	return dbaasDerefString(fallback)
+}
+
+// dbaasElasticIPReference returns the Elastic IP bound to the DBaaS instance:
+// the first entry of ElasticIPs (api-version=1.1) when it carries a URI,
+// otherwise the legacy single ElasticIP field (api-version=1.0).
+func dbaasElasticIPReference(n *types.DBaaSNetworkingResponse) *types.ReferenceResourceCommon {
+	if len(n.ElasticIPs) > 0 && n.ElasticIPs[0].URI != "" {
+		return &n.ElasticIPs[0]
+	}
+	return n.ElasticIP
 }
 
 // ---- Low-level client interface ----
