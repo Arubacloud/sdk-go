@@ -548,7 +548,7 @@ code that uses only the `pkg/aruba` wrappers is unaffected.
 ### Changed
 
 - URI path segments across all Ref helpers, internal client paths, and ref-parsing helpers
-  now match the canonical casing documented at <https://api.arubacloud.com/docs/>. Affected
+  now match the canonical casing documented at [https://api.arubacloud.com/docs/](https://api.arubacloud.com/docs/). Affected
   segments: `securityGroups` (was `securitygroups`), `securityRules` (was `securityrules`),
   `loadBalancers` (was `loadbalancers`), `keyPairs` (was `keypairs`), `blockStorages` (was
   `blockstorages`). The Aruba API is case-insensitive on path routing, so outgoing requests
