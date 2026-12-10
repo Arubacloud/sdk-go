@@ -114,22 +114,26 @@ type CloudServerPasswordRequest struct {
 	Password string `json:"password"`
 }
 
+// The associate/disassociate and attach/detach request bodies below have no omitempty on
+// their lists: the API rejects a request where either list is missing (e.g. "The
+// ElasticIPsToDisassociate field is required"), so an empty list must be sent as [].
+
 type CloudServerAssociateSubnetsRequest struct {
-	SubnetsToAssociate    []ReferenceResourceCommon `json:"subnetsToAssociate,omitempty"`
-	SubnetsToDisassociate []ReferenceResourceCommon `json:"subnetsToDisassociate,omitempty"`
+	SubnetsToAssociate    []ReferenceResourceCommon `json:"subnetsToAssociate"`
+	SubnetsToDisassociate []ReferenceResourceCommon `json:"subnetsToDisassociate"`
 }
 
 type CloudServerAssociateSecurityGroupsRequest struct {
-	SecurityGroupsToAssociate    []ReferenceResourceCommon `json:"securityGroupsToAssociate,omitempty"`
-	SecurityGroupsToDisassociate []ReferenceResourceCommon `json:"securityGroupsToDisassociate,omitempty"`
+	SecurityGroupsToAssociate    []ReferenceResourceCommon `json:"securityGroupsToAssociate"`
+	SecurityGroupsToDisassociate []ReferenceResourceCommon `json:"securityGroupsToDisassociate"`
 }
 
 type CloudServerAssociateElasticIPsRequest struct {
-	ElasticIPsToAssociate    []ReferenceResourceCommon `json:"elasticIPsToAssociate,omitempty"`
-	ElasticIPsToDisassociate []ReferenceResourceCommon `json:"elasticIPsToDisassociate,omitempty"`
+	ElasticIPsToAssociate    []ReferenceResourceCommon `json:"elasticIPsToAssociate"`
+	ElasticIPsToDisassociate []ReferenceResourceCommon `json:"elasticIPsToDisassociate"`
 }
 
 type CloudServerAttachDetachDataVolumesRequest struct {
-	VolumesToAttach []ReferenceResourceCommon `json:"volumesToAttach,omitempty"`
-	VolumesToDetach []ReferenceResourceCommon `json:"volumesToDetach,omitempty"`
+	VolumesToAttach []ReferenceResourceCommon `json:"volumesToAttach"`
+	VolumesToDetach []ReferenceResourceCommon `json:"volumesToDetach"`
 }

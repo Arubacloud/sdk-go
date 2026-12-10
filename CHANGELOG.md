@@ -35,6 +35,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   provisioning dev or cost-sensitive clusters now have a direct SDK path.
   `HighlyAvailable()` is kept as an alias for `WithHA(true)` — no change to existing call sites. (#358)
 
+### Fixed
+
+- **Cloud server associate/attach requests omit the empty list** (`pkg/aruba`, `pkg/types`) —
+  the `associateDisassociateSubnets`, `associateDisassociateSecurityGroups`,
+  `associateDisassociateElasticIPs` and `attachDetachDataVolumes` endpoints require both lists in
+  the request body, but the request types tagged them `omitempty` and `cloudServerStringsToCommon`
+  returned `nil` for an empty input. Calling only one side (e.g. `AssociateElasticIPs` without
+  `DisassociateElasticIPs`) therefore failed with HTTP 400
+  `"The ElasticIPsToDisassociate field is required"`.
+  Fix: the eight list fields no longer use `omitempty`, and the helper always returns a non-nil
+  slice, so the unused side is sent as `[]`.
+
 ---
 
 ## [1.1.0] — 2026-09-01
