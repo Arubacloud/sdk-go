@@ -9,6 +9,11 @@ import (
 	"github.com/Arubacloud/sdk-go/pkg/types"
 )
 
+// BlockStorageRef returns a Ref that points to the BlockStorage (volume) with the given IDs.
+func BlockStorageRef(projectID, blockStorageID string) Ref {
+	return URI(fmt.Sprintf("/projects/%s/providers/Aruba.Storage/blockStorages/%s", projectID, blockStorageID))
+}
+
 // ---- Wrapper ----
 
 // BlockStorage is the wrapper for an Aruba Cloud BlockStorage volume

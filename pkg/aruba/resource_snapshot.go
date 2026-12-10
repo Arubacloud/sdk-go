@@ -9,6 +9,11 @@ import (
 	"github.com/Arubacloud/sdk-go/pkg/types"
 )
 
+// SnapshotRef returns a Ref that points to the Snapshot with the given IDs.
+func SnapshotRef(projectID, snapshotID string) Ref {
+	return URI(fmt.Sprintf("/projects/%s/providers/Aruba.Storage/snapshots/%s", projectID, snapshotID))
+}
+
 // ---- Wrapper ----
 
 // Snapshot is the wrapper for an Aruba Cloud Snapshot (a direct child of a

@@ -91,3 +91,62 @@ func TestParseURIIDsMissingSegment(t *testing.T) {
 		t.Errorf("vpcs = %q, want %q", got["vpcs"], "v")
 	}
 }
+
+func TestRefConstructors_URIs(t *testing.T) {
+	tests := []struct {
+		name string
+		ref  Ref
+		want string
+	}{
+		{"ProjectRef", ProjectRef("p-1"), "/projects/p-1"},
+		{"CloudServerRef", CloudServerRef("p-1", "cs-1"), "/projects/p-1/providers/Aruba.Compute/cloudServers/cs-1"},
+		{"KeyPairRef", KeyPairRef("p-1", "kp-1"), "/projects/p-1/providers/Aruba.Compute/keyPairs/kp-1"},
+		{"BlockStorageRef", BlockStorageRef("p-1", "bs-1"), "/projects/p-1/providers/Aruba.Storage/blockStorages/bs-1"},
+		{"SnapshotRef", SnapshotRef("p-1", "sn-1"), "/projects/p-1/providers/Aruba.Storage/snapshots/sn-1"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := tt.ref.URI(); got != tt.want {
+				t.Errorf("URI() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+// The refs must be accepted by the adapters, which resolve the IDs from the URI.
+func TestRefConstructors_ResolveIDs(t *testing.T) {
+	if pid, err := projectIDFromRef(ProjectRef("p-1")); err != nil || pid != "p-1" {
+		t.Errorf("projectIDFromRef = %q, %v", pid, err)
+	}
+	if pid, id, err := cloudServerIDsFromRef(CloudServerRef("p-1", "cs-1")); err != nil || pid != "p-1" || id != "cs-1" {
+		t.Errorf("cloudServerIDsFromRef = %q, %q, %v", pid, id, err)
+	}
+	if pid, id, err := keyPairIDsFromRef(KeyPairRef("p-1", "kp-1")); err != nil || pid != "p-1" || id != "kp-1" {
+		t.Errorf("keyPairIDsFromRef = %q, %q, %v", pid, id, err)
+	}
+	if pid, id, err := blockStorageIDsFromRef(BlockStorageRef("p-1", "bs-1")); err != nil || pid != "p-1" || id != "bs-1" {
+		t.Errorf("blockStorageIDsFromRef = %q, %q, %v", pid, id, err)
+	}
+	if pid, id, err := snapshotIDsFromRef(SnapshotRef("p-1", "sn-1")); err != nil || pid != "p-1" || id != "sn-1" {
+		t.Errorf("snapshotIDsFromRef = %q, %q, %v", pid, id, err)
+	}
+}
+
+func TestIDFromURI(t *testing.T) {
+	tests := []struct {
+		uri, resourceType, want string
+	}{
+		{"/projects/p-1/providers/Aruba.Storage/blockStorages/bs-1", "blockStorages", "bs-1"},
+		{"/projects/p-1/providers/Aruba.Storage/blockStorages/bs-1", "projects", "p-1"},
+		{"/projects/p-1/providers/Aruba.Network/vpcs/v-1/subnets/sn-1", "vpcs", "v-1"},
+		{"/projects/p-1/providers/Aruba.Network/vpcs/v-1/subnets/sn-1", "subnets", "sn-1"},
+		{"/projects/p-1/providers/Aruba.Compute/cloudServers/cs-1", "blockStorages", ""},
+		{"/projects/p-1/providers/Aruba.Compute/cloudServers", "cloudServers", ""},
+		{"", "cloudServers", ""},
+	}
+	for _, tt := range tests {
+		if got := IDFromURI(tt.uri, tt.resourceType); got != tt.want {
+			t.Errorf("IDFromURI(%q, %q) = %q, want %q", tt.uri, tt.resourceType, got, tt.want)
+		}
+	}
+}

@@ -9,6 +9,11 @@ import (
 	"github.com/Arubacloud/sdk-go/pkg/types"
 )
 
+// ProjectRef returns a Ref that points to the Project with the given IDs.
+func ProjectRef(projectID string) Ref {
+	return URI(fmt.Sprintf("/projects/%s", projectID))
+}
+
 // ---- Wrapper ----
 
 // Project is the wrapper for an Aruba Cloud project.
