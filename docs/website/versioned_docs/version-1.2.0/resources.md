@@ -42,6 +42,8 @@ fmt.Println(result.ID(), result.Name(), result.State())
 - `WithFoo(...)` — fluent setters; errors are deferred until `Create`/`Update`
 - `WaitUntilReady(ctx, opts...)` — available on resources marked **async** below; see [Async / Await](./async) for full options
 - `aruba.URI(s)` — wraps a raw string path into a `Ref` (see [API Walkthrough](./walkthrough#5-get-a-specific-resource))
+- `aruba.ProjectRef(...)`, `aruba.CloudServerRef(...)`, `aruba.BlockStorageRef(...)`, `aruba.VPCRef(...)`, … — build a `Ref` from IDs without spelling out the URI
+- `aruba.IDFromURI(uri, resourceType)` — reads an ID out of a resource URI returned by the API (e.g. `aruba.IDFromURI(cs.BootVolume(), "blockStorages")`)
 
 :::info Tag format
 The Aruba API validates tag values against `^[A-Za-z0-9-]{4,30}$`: **alphanumerics and hyphens only, length 4 to 30**. Colons, dots, underscores, spaces, and other punctuation are rejected with `400 — One or more validation error occurred`. The SDK does not validate tag values client-side, so an invalid tag only fails when the request reaches the server.
