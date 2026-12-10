@@ -97,7 +97,7 @@ production-ready setup for the most common use case (Client Credentials authenti
       <td>Configures the SDK to fetch the <code>clientID</code> and <code>clientSecret</code> from a HashiCorp
       Vault instance. The SDK will then use these credentials to manage the access token.</td>
       <td><b>Mutual Exclusion</b>: Cannot be used with <code>WithClientCredentials()</code> or <code>WithToken()</code>.<br/>
-      <b>Parameters</b>: <code>vaultURI</code>, <code>kvMount</code>, <code>kvPath</code>, <code>namespace</code>,
+      <b>Parameters</b>: <code>vaultURI</code>, <code>kvMount</code>, <code>kvPrefix</code>, <code>kvPath</code>, <code>namespace</code>,
       <code>rolePath</code>, <code>roleID</code>, <code>secretID</code>.</td>
     </tr>
     <tr>
@@ -248,6 +248,14 @@ can be attributed to the SDK version. By default the header value is <code>sdk-g
       <td>Use this when building a tool on top of the SDK and you want the API logs to show your tool's
       identity instead of (or in addition to) the raw SDK version. Example:
       <code>WithUserAgent("acloud-cli@1.0.0")</code>.</td>
+    </tr>
+    <tr>
+      <td><code>WithTimeout(d)</code></td>
+      <td>Sets the maximum duration of every API request, including reading the response body
+      (<code>http.Client.Timeout</code>).</td>
+      <td>The default is no timeout: requests are bounded only by the deadline of their
+      <code>context.Context</code>. With <code>WithCustomHTTPClient</code>, the timeout is applied to a copy of
+      the injected client, which is left unchanged. Example: <code>WithTimeout(60 * time.Second)</code>.</td>
     </tr>
   </tbody>
 </table>
