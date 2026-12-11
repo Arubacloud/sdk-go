@@ -23,7 +23,7 @@ func (c *volumesClientImpl) Update(ctx context.Context, projectID string, volume
 		return nil, err
 	}
 
-	path := fmt.Sprintf(BlockStoragePath, projectID, volumeID)
+	path := restclient.BuildPath(BlockStoragePath, projectID, volumeID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -66,7 +66,7 @@ func (c *volumesClientImpl) List(ctx context.Context, projectID string, params *
 		return nil, err
 	}
 
-	path := fmt.Sprintf(BlockStoragesPath, projectID)
+	path := restclient.BuildPath(BlockStoragesPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -96,7 +96,7 @@ func (c *volumesClientImpl) Get(ctx context.Context, projectID string, volumeID 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(BlockStoragePath, projectID, volumeID)
+	path := restclient.BuildPath(BlockStoragePath, projectID, volumeID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -126,7 +126,7 @@ func (c *volumesClientImpl) Create(ctx context.Context, projectID string, body t
 		return nil, err
 	}
 
-	path := fmt.Sprintf(BlockStoragesPath, projectID)
+	path := restclient.BuildPath(BlockStoragesPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -171,7 +171,7 @@ func (c *volumesClientImpl) Delete(ctx context.Context, projectID string, volume
 		return nil, err
 	}
 
-	path := fmt.Sprintf(BlockStoragePath, projectID, volumeID)
+	path := restclient.BuildPath(BlockStoragePath, projectID, volumeID)
 
 	if params == nil {
 		params = &types.RequestParameters{

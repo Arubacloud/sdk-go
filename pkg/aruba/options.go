@@ -3,6 +3,7 @@ package aruba
 import (
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -40,7 +41,7 @@ type Options struct {
 func (o *Options) validate() error {
 	var errs []error
 
-	if err := validateURL(o.baseURL, "base API URL"); err != nil {
+	if err := validateHTTPSURL(o.baseURL, "base API URL"); err != nil {
 		errs = append(errs, err)
 	}
 
@@ -175,7 +176,7 @@ func (ti *tokenIssuerOptions) validate() error {
 	//
 	// Basic Fields
 
-	if err := validateURL(ti.issuerURL, "token issuer URL"); err != nil {
+	if err := validateHTTPSURL(ti.issuerURL, "token issuer URL"); err != nil {
 		errs = append(errs, err)
 	}
 
@@ -785,4 +786,29 @@ func validateURL(rawURL, fieldName string) error {
 	}
 
 	return nil
+}
+
+// validateHTTPSURL is validateURL for URLs that receive credentials (the API
+// and the token issuer): it requires https, except for loopback hosts
+// (localhost, 127.0.0.0/8, ::1), so that local test servers keep working.
+func validateHTTPSURL(rawURL, fieldName string) error {
+	if err := validateURL(rawURL, fieldName); err != nil {
+		return err
+	}
+	u, err := url.ParseRequestURI(rawURL)
+	if err != nil {
+		return fmt.Errorf("%s is malformed: %w", fieldName, err)
+	}
+	if u.Scheme == "https" || isLoopbackHost(u.Hostname()) {
+		return nil
+	}
+	return fmt.Errorf("%s must use https (http is allowed only for localhost): credentials would be sent in cleartext", fieldName)
+}
+
+func isLoopbackHost(host string) bool {
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }

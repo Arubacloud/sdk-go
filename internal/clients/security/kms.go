@@ -32,7 +32,7 @@ func (c *kmsClientImpl) List(ctx context.Context, projectID string, params *type
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KMSsPath, projectID)
+	path := restclient.BuildPath(KMSsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -62,7 +62,7 @@ func (c *kmsClientImpl) Get(ctx context.Context, projectID string, kmsID string,
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KMSPath, projectID, kmsID)
+	path := restclient.BuildPath(KMSPath, projectID, kmsID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -92,7 +92,7 @@ func (c *kmsClientImpl) Create(ctx context.Context, projectID string, body types
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KMSsPath, projectID)
+	path := restclient.BuildPath(KMSsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -155,7 +155,7 @@ func (c *kmsClientImpl) Update(ctx context.Context, projectID string, kmsID stri
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KMSPath, projectID, kmsID)
+	path := restclient.BuildPath(KMSPath, projectID, kmsID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -215,7 +215,7 @@ func (c *kmsClientImpl) Delete(ctx context.Context, projectID string, kmsID stri
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KMSPath, projectID, kmsID)
+	path := restclient.BuildPath(KMSPath, projectID, kmsID)
 
 	if params == nil {
 		params = &types.RequestParameters{

@@ -232,3 +232,28 @@ func TestStandardFileBaseDir_IsUnderUserCacheDir(t *testing.T) {
 		t.Errorf("standardFileBaseDir() = %q, want %q", got, want)
 	}
 }
+
+func TestValidateHTTPSURL(t *testing.T) {
+	ok := []string{
+		"https://api.arubacloud.com",
+		"http://localhost:8080",
+		"http://127.0.0.1:9999/token",
+		"http://[::1]:8080",
+	}
+	for _, u := range ok {
+		if err := validateHTTPSURL(u, "url"); err != nil {
+			t.Errorf("validateHTTPSURL(%q) = %v, want nil", u, err)
+		}
+	}
+	bad := []string{
+		"http://api.arubacloud.com",
+		"http://10.0.0.1/token",
+		"http://localhost.evil.example",
+		"ftp://api.arubacloud.com",
+	}
+	for _, u := range bad {
+		if err := validateHTTPSURL(u, "url"); err == nil {
+			t.Errorf("validateHTTPSURL(%q) = nil, want an error", u)
+		}
+	}
+}

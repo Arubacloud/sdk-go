@@ -30,7 +30,7 @@ func (c *elasticIPsClientImpl) List(ctx context.Context, projectID string, param
 		return nil, err
 	}
 
-	path := fmt.Sprintf(ElasticIPsPath, projectID)
+	path := restclient.BuildPath(ElasticIPsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -60,7 +60,7 @@ func (c *elasticIPsClientImpl) Get(ctx context.Context, projectID string, elasti
 		return nil, err
 	}
 
-	path := fmt.Sprintf(ElasticIPPath, projectID, elasticIPID)
+	path := restclient.BuildPath(ElasticIPPath, projectID, elasticIPID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -90,7 +90,7 @@ func (c *elasticIPsClientImpl) Create(ctx context.Context, projectID string, bod
 		return nil, err
 	}
 
-	path := fmt.Sprintf(ElasticIPsPath, projectID)
+	path := restclient.BuildPath(ElasticIPsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -135,7 +135,7 @@ func (c *elasticIPsClientImpl) Update(ctx context.Context, projectID string, ela
 		return nil, err
 	}
 
-	path := fmt.Sprintf(ElasticIPPath, projectID, elasticIPID)
+	path := restclient.BuildPath(ElasticIPPath, projectID, elasticIPID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -171,7 +171,7 @@ func (c *elasticIPsClientImpl) Delete(ctx context.Context, projectID string, ela
 		return nil, err
 	}
 
-	path := fmt.Sprintf(ElasticIPPath, projectID, elasticIPID)
+	path := restclient.BuildPath(ElasticIPPath, projectID, elasticIPID)
 
 	if params == nil {
 		params = &types.RequestParameters{

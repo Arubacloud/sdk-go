@@ -30,7 +30,7 @@ func (c *backupsClientImpl) List(ctx context.Context, projectID string, params *
 		return nil, err
 	}
 
-	path := fmt.Sprintf(BackupsPath, projectID)
+	path := restclient.BuildPath(BackupsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -60,7 +60,7 @@ func (c *backupsClientImpl) Get(ctx context.Context, projectID string, backupID 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(BackupPath, projectID, backupID)
+	path := restclient.BuildPath(BackupPath, projectID, backupID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -90,7 +90,7 @@ func (c *backupsClientImpl) Create(ctx context.Context, projectID string, body t
 		return nil, err
 	}
 
-	path := fmt.Sprintf(BackupsPath, projectID)
+	path := restclient.BuildPath(BackupsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -135,7 +135,7 @@ func (c *backupsClientImpl) Delete(ctx context.Context, projectID string, backup
 		return nil, err
 	}
 
-	path := fmt.Sprintf(BackupPath, projectID, backupID)
+	path := restclient.BuildPath(BackupPath, projectID, backupID)
 
 	if params == nil {
 		params = &types.RequestParameters{

@@ -31,7 +31,7 @@ func (c *vpnTunnelsClientImpl) List(ctx context.Context, projectID string, param
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPNTunnelsPath, projectID)
+	path := restclient.BuildPath(VPNTunnelsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -61,7 +61,7 @@ func (c *vpnTunnelsClientImpl) Get(ctx context.Context, projectID string, vpnTun
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPNTunnelPath, projectID, vpnTunnelID)
+	path := restclient.BuildPath(VPNTunnelPath, projectID, vpnTunnelID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -91,7 +91,7 @@ func (c *vpnTunnelsClientImpl) Create(ctx context.Context, projectID string, bod
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPNTunnelsPath, projectID)
+	path := restclient.BuildPath(VPNTunnelsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -154,7 +154,7 @@ func (c *vpnTunnelsClientImpl) Update(ctx context.Context, projectID string, vpn
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPNTunnelPath, projectID, vpnTunnelID)
+	path := restclient.BuildPath(VPNTunnelPath, projectID, vpnTunnelID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -214,7 +214,7 @@ func (c *vpnTunnelsClientImpl) Delete(ctx context.Context, projectID string, vpn
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPNTunnelPath, projectID, vpnTunnelID)
+	path := restclient.BuildPath(VPNTunnelPath, projectID, vpnTunnelID)
 
 	if params == nil {
 		params = &types.RequestParameters{

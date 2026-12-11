@@ -36,7 +36,7 @@ func (c *restoreClientImpl) List(ctx context.Context, projectID string, backupID
 	if err := types.ValidateProjectAndResource(projectID, backupID, "Backup ID"); err != nil {
 		return nil, err
 	}
-	path := fmt.Sprintf(RestoresPath, projectID, backupID)
+	path := restclient.BuildPath(RestoresPath, projectID, backupID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -68,7 +68,7 @@ func (c *restoreClientImpl) Get(ctx context.Context, projectID string, backupID 
 	if restoreID == "" {
 		return nil, fmt.Errorf("restore id cannot be empty")
 	}
-	path := fmt.Sprintf(RestorePath, projectID, backupID, restoreID)
+	path := restclient.BuildPath(RestorePath, projectID, backupID, restoreID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -103,7 +103,7 @@ func (c *restoreClientImpl) Create(ctx context.Context, projectID string, backup
 		return nil, fmt.Errorf("target cannot be empty")
 	}
 
-	path := fmt.Sprintf(RestoresPath, projectID, backupID)
+	path := restclient.BuildPath(RestoresPath, projectID, backupID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -168,7 +168,7 @@ func (c *restoreClientImpl) Update(ctx context.Context, projectID string, backup
 	if restoreID == "" {
 		return nil, fmt.Errorf("restore ID cannot be empty")
 	}
-	path := fmt.Sprintf(RestorePath, projectID, backupID, restoreID)
+	path := restclient.BuildPath(RestorePath, projectID, backupID, restoreID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -230,7 +230,7 @@ func (c *restoreClientImpl) Delete(ctx context.Context, projectID string, backup
 	if restoreID == "" {
 		return nil, fmt.Errorf("restore ID cannot be empty")
 	}
-	path := fmt.Sprintf(RestorePath, projectID, backupID, restoreID)
+	path := restclient.BuildPath(RestorePath, projectID, backupID, restoreID)
 
 	if params == nil {
 		params = &types.RequestParameters{

@@ -32,7 +32,7 @@ func (c *KmipClientImpl) List(ctx context.Context, projectID string, kmsID strin
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KmipsPath, projectID, kmsID)
+	path := restclient.BuildPath(KmipsPath, projectID, kmsID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -66,7 +66,7 @@ func (c *KmipClientImpl) Get(ctx context.Context, projectID string, kmsID string
 		return nil, fmt.Errorf("KMIP ID cannot be empty")
 	}
 
-	path := fmt.Sprintf(KmipPath, projectID, kmsID, kmipID)
+	path := restclient.BuildPath(KmipPath, projectID, kmsID, kmipID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -96,7 +96,7 @@ func (c *KmipClientImpl) Create(ctx context.Context, projectID string, kmsID str
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KmipsPath, projectID, kmsID)
+	path := restclient.BuildPath(KmipsPath, projectID, kmsID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -160,7 +160,7 @@ func (c *KmipClientImpl) Delete(ctx context.Context, projectID string, kmsID str
 		return nil, fmt.Errorf("KMIP ID cannot be empty")
 	}
 
-	path := fmt.Sprintf(KmipPath, projectID, kmsID, kmipID)
+	path := restclient.BuildPath(KmipPath, projectID, kmsID, kmipID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -194,7 +194,7 @@ func (c *KmipClientImpl) Download(ctx context.Context, projectID string, kmsID s
 		return nil, fmt.Errorf("KMIP ID cannot be empty")
 	}
 
-	path := fmt.Sprintf(KmipDownloadPath, projectID, kmsID, kmipID)
+	path := restclient.BuildPath(KmipDownloadPath, projectID, kmsID, kmipID)
 
 	if params == nil {
 		params = &types.RequestParameters{

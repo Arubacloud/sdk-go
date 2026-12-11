@@ -76,6 +76,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `arubacloud-sdk-go:token:`, and the standard local URI no longer carries
   the `admin:admin` credentials (`redis://localhost:6379/0`).
   ([#375](https://github.com/Arubacloud/sdk-go/issues/375))
+- **Request building** hardened
+  ([#376](https://github.com/Arubacloud/sdk-go/issues/376)):
+  - Pagination links (`links.next` / `links.prev`) are followed only when
+    their scheme and host match the base URL; otherwise the request fails with
+    `ErrForeignURL`, so the bearer token is never sent elsewhere.
+  - Resource IDs are escaped as single path segments (`url.PathEscape`): an ID
+    can no longer add query parameters, a fragment or path segments to a
+    request. Paths with an empty, `.` or `..` segment (e.g. an empty ID) are
+    refused before any request is sent.
+  - The base URL and the token issuer URL must use `https`; `http` is accepted
+    only for loopback hosts (local testing).
+  - The OAuth2 token exchange uses the SDK HTTP client, so `WithTimeout` and
+    `WithCustomHTTPClient` (transport, proxy, CA) now apply to it as well
+    (it used `http.DefaultClient`, without timeout).
+  - Response bodies larger than 64 MiB are refused instead of being read into
+    memory, and a missing token now returns `ErrTokenNotFound` instead of
+    panicking.
 
 ### Deprecated
 
