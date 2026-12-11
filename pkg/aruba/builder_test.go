@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -191,5 +192,29 @@ func TestNewClient_WithStaticToken(t *testing.T) {
 	}
 	if cli == nil {
 		t.Fatal("NewClient with static token returned nil")
+	}
+}
+
+func TestVaultTokenKey_DoesNotContainSecrets(t *testing.T) {
+	o := &vaultCredentialsRepositoryOptions{
+		vaultURI: "https://vault.example.com:8200", kvMount: "kv", kvPrefix: "aruba", kvPath: "tenant-a",
+		rolePath: "approle", roleID: "role-id-value", secretID: "secret-id-value",
+	}
+	key := vaultTokenKey(o)
+	if strings.Contains(key, "secret-id-value") || strings.Contains(key, "role-id-value") {
+		t.Fatalf("vaultTokenKey() = %q contains a credential", key)
+	}
+	if !strings.HasPrefix(key, "vault-") || len(key) != len("vault-")+64 {
+		t.Errorf("vaultTokenKey() = %q, want vault-<sha256 hex>", key)
+	}
+
+	other := *o
+	other.secretID = "rotated-secret-id"
+	if vaultTokenKey(&other) != key {
+		t.Error("vaultTokenKey() must not depend on the secret ID")
+	}
+	other.kvPath = "tenant-b"
+	if vaultTokenKey(&other) == key {
+		t.Error("vaultTokenKey() must differ for different credentials")
 	}
 }

@@ -1,6 +1,8 @@
 package auth
 
 import (
+	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -40,4 +42,19 @@ func TestToken_IsVAlid(t *testing.T) {
 		// Then it should be false
 		require.False(t, valid)
 	})
+}
+
+func TestStringers_DoNotLeakSecrets(t *testing.T) {
+	token := Token{AccessToken: "eyJhbGciOi.secret-token", Expiry: time.Now()}
+	creds := Credentials{ClientID: "my-client", ClientSecret: "my-secret"}
+
+	for _, format := range []string{"%v", "%+v", "%#v", "%s"} {
+		for _, v := range []any{token, &token, creds, &creds} {
+			out := fmt.Sprintf(format, v)
+			require.False(t, strings.Contains(out, "secret-token") || strings.Contains(out, "my-secret"),
+				"%s of %T leaks a secret: %s", format, v, out)
+		}
+	}
+	require.Contains(t, fmt.Sprintf("%v", creds), "my-client")
+	require.Contains(t, fmt.Sprintf("%v", Credentials{}), `ClientSecret:""`)
 }

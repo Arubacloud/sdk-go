@@ -2,9 +2,12 @@
 package aruba
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 
 	vaultapi "github.com/hashicorp/vault/api"
 	redis_client "github.com/redis/go-redis/v9"
@@ -291,7 +294,9 @@ func buildTokenRepository(options *tokenIssuerOptions) (auth.TokenRepository, er
 	if options.clientCredentialOptions != nil {
 		keyIDComponent = options.clientCredentialOptions.clientID
 	} else if options.vaultCredentialsRepositoryOptions != nil {
-		keyIDComponent = options.vaultCredentialsRepositoryOptions.secretID
+		// Never derive the storage key from the AppRole secret ID: it would end
+		// up in a file name or a Redis key.
+		keyIDComponent = vaultTokenKey(options.vaultCredentialsRepositoryOptions)
 	}
 
 	var persistentTokenRepository auth.TokenRepository
@@ -715,4 +720,12 @@ func buildStorageBackupsClient(restClient *restclient.Client) (StorageBackupsCli
 
 func buildStorageRestoresClient(restClient *restclient.Client) (StorageRestoreClient, error) {
 	return newStorageRestoresClientAdapter(restClient), nil
+}
+
+// vaultTokenKey identifies the token of credentials read from Vault by where
+// the credentials are stored, not by any secret: a SHA-256 of the Vault
+// address, namespace and KV location.
+func vaultTokenKey(o *vaultCredentialsRepositoryOptions) string {
+	sum := sha256.Sum256([]byte(strings.Join([]string{o.vaultURI, o.namespace, o.kvMount, o.kvPrefix, o.kvPath}, "\x00")))
+	return "vault-" + hex.EncodeToString(sum[:])
 }

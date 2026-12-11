@@ -48,7 +48,7 @@ func (c *Client) DoRequestAbs(ctx context.Context, method, absURL string, body i
 			c.logger.Errorf("Failed to read request body: %v", err)
 			return nil, fmt.Errorf("failed to read request body: %w", err)
 		}
-		c.logger.Debugf("Request body: %s", string(bodyBytes))
+		c.logger.Debugf("Request body: %s", redactBody(bodyBytes))
 		body = bytes.NewReader(bodyBytes)
 	}
 
@@ -99,7 +99,7 @@ func (c *Client) DoRequestAbs(ctx context.Context, method, absURL string, body i
 		if err != nil {
 			c.logger.Warnf("Failed to read response body for logging: %v", err)
 		} else {
-			c.logger.Debugf("Response body: %s", string(respBodyBytes))
+			c.logger.Debugf("Response body: %s", redactBody(respBodyBytes))
 			resp.Body = io.NopCloser(bytes.NewReader(respBodyBytes))
 		}
 	}
@@ -123,7 +123,7 @@ func (c *Client) DoRequest(ctx context.Context, method, path string, body io.Rea
 			c.logger.Errorf("Failed to read request body: %v", err)
 			return nil, fmt.Errorf("failed to read request body: %w", err)
 		}
-		c.logger.Debugf("Request body: %s", string(bodyBytes))
+		c.logger.Debugf("Request body: %s", redactBody(bodyBytes))
 		// Recreate reader for actual request
 		body = bytes.NewReader(bodyBytes)
 	}
@@ -156,7 +156,7 @@ func (c *Client) DoRequest(ctx context.Context, method, path string, body io.Rea
 	}
 
 	// Log request headers (before auth)
-	c.logger.Debugf("Request headers (pre-auth): %v", headers)
+	c.logger.Debugf("Request headers (pre-auth): %s", redactHeaderMap(headers))
 
 	// Use middleware
 	if err := c.middleware.Intercept(ctx, req); err != nil {
@@ -164,16 +164,8 @@ func (c *Client) DoRequest(ctx context.Context, method, path string, body io.Rea
 		return nil, fmt.Errorf("failed to prepare request: %w", err)
 	}
 
-	// Log all headers after auth (excluding Authorization token for security)
-	sanitizedHeaders := make(map[string]string)
-	for key, values := range req.Header {
-		if key == "Authorization" {
-			sanitizedHeaders[key] = "Bearer [REDACTED]"
-		} else {
-			sanitizedHeaders[key] = values[0]
-		}
-	}
-	c.logger.Debugf("Request headers (final): %v", sanitizedHeaders)
+	// Log all headers after auth, with credentials redacted
+	c.logger.Debugf("Request headers (final): %s", redactHeaders(req.Header))
 
 	// Execute request
 	resp, err := c.httpClient.Do(req)
@@ -185,7 +177,7 @@ func (c *Client) DoRequest(ctx context.Context, method, path string, body io.Rea
 	c.logger.Debugf("Received response with status: %d %s", resp.StatusCode, resp.Status)
 
 	// Log response headers
-	c.logger.Debugf("Response headers: %v", resp.Header)
+	c.logger.Debugf("Response headers: %s", redactHeaders(resp.Header))
 
 	// Log response body (for debugging)
 	if resp.Body != nil {
@@ -193,7 +185,7 @@ func (c *Client) DoRequest(ctx context.Context, method, path string, body io.Rea
 		if err != nil {
 			c.logger.Warnf("Failed to read response body for logging: %v", err)
 		} else {
-			c.logger.Debugf("Response body: %s", string(respBodyBytes))
+			c.logger.Debugf("Response body: %s", redactBody(respBodyBytes))
 			// Recreate the response body so it can be read by the caller
 			resp.Body = io.NopCloser(bytes.NewReader(respBodyBytes))
 		}
