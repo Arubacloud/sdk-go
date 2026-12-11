@@ -59,6 +59,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Printing credentials or tokens (`%v`, `%+v`, `%#v`) no longer shows the
   client secret or the access token.
   ([#374](https://github.com/Arubacloud/sdk-go/issues/374))
+- **File token repository** hardened
+  ([#375](https://github.com/Arubacloud/sdk-go/issues/375)):
+  - the standard directory (`WithStandardFileTokenRepository`,
+    `WithFileTokenRepositoryFromStandardBaseDir`) moves from the shared
+    `/tmp/sdk-go` to `arubacloud-sdk-go` under the user's cache directory
+    (`os.UserCacheDir()`);
+  - on Unix, a token directory that is not owned by the current user or is
+    writable by group or others is refused, and a token path that is not a
+    regular file owned by the user (e.g. a symbolic link) is rejected;
+  - tokens are written atomically (temporary file with mode `0600`, then
+    rename), so an existing symbolic link is replaced, never followed;
+  - client IDs that are not safe as a file name are hashed, so the token file
+    always stays inside the base directory.
+- **Redis token repository**: keys are prefixed with
+  `arubacloud-sdk-go:token:`, and the standard local URI no longer carries
+  the `admin:admin` credentials (`redis://localhost:6379/0`).
+  ([#375](https://github.com/Arubacloud/sdk-go/issues/375))
+
+### Deprecated
+
+- `WithRedisTokenRepositoryFromStandardURI` and
+  `WithStandardRedisTokenRepository`: local development only; use
+  `WithRedisTokenRepositoryFromURI`.
+
+Upgrade note: tokens persisted at the old location or under the old Redis
+key are not found and are simply re-issued once. The old `/tmp/sdk-go`
+directory can be deleted.
 
 ---
 

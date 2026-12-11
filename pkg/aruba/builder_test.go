@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -216,5 +218,17 @@ func TestVaultTokenKey_DoesNotContainSecrets(t *testing.T) {
 	other.kvPath = "tenant-b"
 	if vaultTokenKey(&other) == key {
 		t.Error("vaultTokenKey() must differ for different credentials")
+	}
+}
+
+func TestStandardFileBaseDir_IsUnderUserCacheDir(t *testing.T) {
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("HOME", t.TempDir())
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		t.Skipf("no user cache dir: %v", err)
+	}
+	if got, want := standardFileBaseDir(), filepath.Join(cacheDir, "arubacloud-sdk-go"); got != want {
+		t.Errorf("standardFileBaseDir() = %q, want %q", got, want)
 	}
 }

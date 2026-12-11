@@ -137,24 +137,29 @@ recommended for production applications to avoid fetching a new token on every s
       <td><code>WithRedisTokenRepositoryFromURI(redisURI)</code></td>
       <td>Configures a Redis instance as a persistent cache for the access token using a full URI.</td>
       <td><b>Mutual Exclusion</b>: Cannot be used with <code>WithFileTokenRepository...</code> options.<br/>
-      The URI format is <code>redis://&lt;user&gt;:&lt;pass&gt;@&lt;host&gt;:&lt;port&gt;/&lt;db&gt;</code>.</td>
+      The URI format is <code>redis://&lt;user&gt;:&lt;pass&gt;@&lt;host&gt;:&lt;port&gt;/&lt;db&gt;</code>; use
+      <code>rediss://</code> for TLS. Keys are prefixed with <code>arubacloud-sdk-go:token:</code>.</td>
     </tr>
     <tr>
       <td><code>WithRedisTokenRepositoryFromStandardURI()</code></td>
-      <td>Configures Redis caching using the standard local URI (<code>redis://admin:admin@localhost:6379/0</code>).</td>
-      <td>Shortcut for local development. Does not set the expiration drift; pair with
+      <td>Configures Redis caching using the standard local URI (<code>redis://localhost:6379/0</code>, no
+      credentials, no TLS).</td>
+      <td><b>Deprecated</b>: local development only. Does not set the expiration drift; pair with
       <code>WithStandardTokenExpirationDriftSeconds()</code> or use <code>WithStandardRedisTokenRepository()</code>.</td>
     </tr>
     <tr>
       <td><code>WithFileTokenRepositoryFromBaseDir(baseDir)</code></td>
       <td>Configures a local directory to store the access token in a JSON file.</td>
-      <td><b>Mutual Exclusion</b>: Cannot be used with <code>WithRedisTokenRepository...</code> options. The SDK process
-      must have read/write permissions to the specified directory.</td>
+      <td><b>Mutual Exclusion</b>: Cannot be used with <code>WithRedisTokenRepository...</code> options. The directory
+      is created with mode <code>0700</code> if missing. On Unix it must be owned by the current user and not writable
+      by group or others, otherwise the SDK refuses to read or write tokens there. Token files are written
+      atomically with mode <code>0600</code>.</td>
     </tr>
     <tr>
       <td><code>WithFileTokenRepositoryFromStandardBaseDir()</code></td>
-      <td>Configures file caching in <code>/tmp/sdk-go</code>.</td>
-      <td>Shortcut for local development. Does not set the expiration drift; pair with
+      <td>Configures file caching in <code>arubacloud-sdk-go</code> under the user's cache directory
+      (e.g. <code>~/.cache</code> on Linux, <code>~/Library/Caches</code> on macOS, <code>%LocalAppData%</code> on Windows).</td>
+      <td>Same rules as <code>WithFileTokenRepositoryFromBaseDir</code>. Does not set the expiration drift; pair with
       <code>WithStandardTokenExpirationDriftSeconds()</code> or use <code>WithStandardFileTokenRepository()</code>.</td>
     </tr>
     <tr>
@@ -173,13 +178,13 @@ recommended for production applications to avoid fetching a new token on every s
       <td><code>WithStandardRedisTokenRepository()</code></td>
       <td>Helper to configure Redis caching on <code>localhost:6379</code> and sets the standard expiration
       drift (300s).</td>
-      <td>A convenient shortcut for local development.</td>
+      <td><b>Deprecated</b>: local development only.</td>
     </tr>
     <tr>
       <td><code>WithStandardFileTokenRepository()</code></td>
-      <td>Helper to configure file caching in <code>/tmp/sdk-go</code> and sets the standard expiration
+      <td>Helper to configure file caching in the user's cache directory and sets the standard expiration
       drift (300s).</td>
-      <td>A convenient shortcut for local development.</td>
+      <td>A convenient shortcut.</td>
     </tr>
   </tbody>
 </table>

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -561,8 +563,10 @@ func (o *Options) WithNoLogs() *Options {
 // Token Manager Options Helpers
 
 const (
-	stdRedisURI                        = "redis://admin:admin@localhost:6379/0" // #nosec G101 -- local-development default, to be removed by #375
-	stdFileBaseDir                     = "/tmp/sdk-go"
+	// stdRedisURI is a local Redis without credentials (development only).
+	stdRedisURI = "redis://localhost:6379/0"
+	// stdFileBaseDirName is created under the user's cache directory.
+	stdFileBaseDirName                 = "arubacloud-sdk-go"
 	stdTokenExpirationDriftSeconds int = 300
 )
 
@@ -650,7 +654,13 @@ func (o *Options) WithRedisTokenRepositoryFromURI(redisURI string) *Options {
 	return o
 }
 
-// WithRedisTokenRepositoryFromStandardURI configures Redis using localhost defaults.
+// WithRedisTokenRepositoryFromStandardURI configures Redis on localhost:6379,
+// database 0, without credentials or TLS.
+//
+// Deprecated: meant for local development only. Use
+// WithRedisTokenRepositoryFromURI with the address and credentials of your
+// Redis (rediss:// for TLS).
+//
 // Side Effect: Removes the token if previously set.
 // Side Effect: Disables File Token Repository.
 func (o *Options) WithRedisTokenRepositoryFromStandardURI() *Options {
@@ -658,6 +668,10 @@ func (o *Options) WithRedisTokenRepositoryFromStandardURI() *Options {
 }
 
 // WithStandardRedisTokenRepository configures localhost Redis with standard drift settings.
+//
+// Deprecated: meant for local development only. Use
+// WithRedisTokenRepositoryFromURI and WithStandardTokenExpirationDriftSeconds.
+//
 // Side Effect: Removes the token if previously set.
 // Side Effect: Disables File Token Repository.
 func (o *Options) WithStandardRedisTokenRepository() *Options {
@@ -679,14 +693,28 @@ func (o *Options) WithFileTokenRepositoryFromBaseDir(baseDir string) *Options {
 	return o
 }
 
-// WithFileTokenRepositoryFromStandardBaseDir configures file storage in /tmp/sdk-go.
+// WithFileTokenRepositoryFromStandardBaseDir configures file storage in the
+// "arubacloud-sdk-go" directory under the user's cache directory
+// (os.UserCacheDir: e.g. ~/.cache on Linux, ~/Library/Caches on macOS,
+// %LocalAppData% on Windows).
 // Side Effect: Removes the token if previously set.
 // Side Effect: Disables Redis Token Repository.
 func (o *Options) WithFileTokenRepositoryFromStandardBaseDir() *Options {
-	return o.WithFileTokenRepositoryFromBaseDir(stdFileBaseDir)
+	return o.WithFileTokenRepositoryFromBaseDir(standardFileBaseDir())
 }
 
-// WithStandardFileTokenRepository configures /tmp storage with standard drift settings.
+// standardFileBaseDir returns the standard token directory, or "" (rejected
+// by validation) when the user has no cache directory.
+func standardFileBaseDir() string {
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(cacheDir, stdFileBaseDirName)
+}
+
+// WithStandardFileTokenRepository configures file storage in the user's cache
+// directory (see WithFileTokenRepositoryFromStandardBaseDir) with standard drift settings.
 // Side Effect: Removes the token if previously set.
 // Side Effect: Disables Redis Token Repository.
 func (o *Options) WithStandardFileTokenRepository() *Options {
