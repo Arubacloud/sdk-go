@@ -123,23 +123,26 @@ L'SDK Aruba Cloud per Go è configurato mediante un'API fluente che consente di 
       <td><code>WithRedisTokenRepositoryFromURI(redisURI)</code></td>
       <td>Configura un'istanza Redis come cache persistente per il token di accesso, specificando l'URI completo.</td>
       <td><b>Esclusione reciproca</b>: non può essere usato con le opzioni <code>WithFileTokenRepository...</code>.<br/>
-      Il formato URI è <code>redis://&lt;user&gt;:&lt;pass&gt;@&lt;host&gt;:&lt;port&gt;/&lt;db&gt;</code>.</td>
+      Il formato URI è <code>redis://&lt;user&gt;:&lt;pass&gt;@&lt;host&gt;:&lt;port&gt;/&lt;db&gt;</code>; usare
+      <code>rediss://</code> per TLS. Le chiavi hanno il prefisso <code>arubacloud-sdk-go:token:</code>.</td>
     </tr>
     <tr>
       <td><code>WithRedisTokenRepositoryFromStandardURI()</code></td>
-      <td>Configura il caching Redis usando l'URI locale standard (<code>redis://admin:admin@localhost:6379/0</code>).</td>
-      <td>Scorciatoia per lo sviluppo locale. Non imposta il drift di scadenza; abbinare con
+      <td>Configura il caching Redis usando l'URI locale standard (<code>redis://localhost:6379/0</code>, senza
+      credenziali né TLS).</td>
+      <td><b>Deprecato</b>: solo per lo sviluppo locale. Non imposta il drift di scadenza; abbinare con
       <code>WithStandardTokenExpirationDriftSeconds()</code> o usare <code>WithStandardRedisTokenRepository()</code>.</td>
     </tr>
     <tr>
       <td><code>WithFileTokenRepositoryFromBaseDir(baseDir)</code></td>
       <td>Configura una directory locale per memorizzare il token di accesso in un file JSON.</td>
-      <td><b>Esclusione reciproca</b>: non può essere usato con le opzioni <code>WithRedisTokenRepository...</code>. Il processo SDK deve avere i permessi di lettura/scrittura sulla directory specificata.</td>
+      <td><b>Esclusione reciproca</b>: non può essere usato con le opzioni <code>WithRedisTokenRepository...</code>. La directory viene creata con permessi <code>0700</code> se non esiste. Su Unix deve appartenere all'utente corrente e non essere scrivibile dal gruppo o da altri, altrimenti l'SDK si rifiuta di leggervi o scrivervi i token. I file dei token vengono scritti in modo atomico con permessi <code>0600</code>.</td>
     </tr>
     <tr>
       <td><code>WithFileTokenRepositoryFromStandardBaseDir()</code></td>
-      <td>Configura il caching su file in <code>/tmp/sdk-go</code>.</td>
-      <td>Scorciatoia per lo sviluppo locale. Non imposta il drift di scadenza; abbinare con
+      <td>Configura il caching su file in <code>arubacloud-sdk-go</code> nella directory di cache dell'utente
+      (ad es. <code>&#126;/.cache</code> su Linux, <code>&#126;/Library/Caches</code> su macOS, <code>%LocalAppData%</code> su Windows).</td>
+      <td>Stesse regole di <code>WithFileTokenRepositoryFromBaseDir</code>. Non imposta il drift di scadenza; abbinare con
       <code>WithStandardTokenExpirationDriftSeconds()</code> o usare <code>WithStandardFileTokenRepository()</code>.</td>
     </tr>
     <tr>
@@ -155,12 +158,12 @@ L'SDK Aruba Cloud per Go è configurato mediante un'API fluente che consente di 
     <tr>
       <td><code>WithStandardRedisTokenRepository()</code></td>
       <td>Helper che configura il caching Redis su <code>localhost:6379</code> e imposta il drift di scadenza standard (300s).</td>
-      <td>Scorciatoia comoda per lo sviluppo locale.</td>
+      <td><b>Deprecato</b>: solo per lo sviluppo locale.</td>
     </tr>
     <tr>
       <td><code>WithStandardFileTokenRepository()</code></td>
-      <td>Helper che configura il caching su file in <code>/tmp/sdk-go</code> e imposta il drift di scadenza standard (300s).</td>
-      <td>Scorciatoia comoda per lo sviluppo locale.</td>
+      <td>Helper che configura il caching su file nella directory di cache dell'utente e imposta il drift di scadenza standard (300s).</td>
+      <td>Scorciatoia comoda.</td>
     </tr>
   </tbody>
 </table>
