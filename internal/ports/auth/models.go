@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"fmt"
 	"time"
 )
 
@@ -55,4 +56,29 @@ func (c *Credentials) Copy() *Credentials {
 		ClientID:     c.ClientID,
 		ClientSecret: c.ClientSecret,
 	}
+}
+
+// String implements fmt.Stringer without exposing the access token, so that
+// printing a Token (e.g. with %v or %+v) never leaks it.
+func (t Token) String() string {
+	return fmt.Sprintf("auth.Token{AccessToken:%s, Expiry:%s}", redactedIfSet(t.AccessToken), t.Expiry.Format(time.RFC3339))
+}
+
+// GoString implements fmt.GoStringer for %#v, with the same redaction as String.
+func (t Token) GoString() string { return t.String() }
+
+// String implements fmt.Stringer without exposing the client secret, so that
+// printing Credentials (e.g. with %v or %+v) never leaks it.
+func (c Credentials) String() string {
+	return fmt.Sprintf("auth.Credentials{ClientID:%s, ClientSecret:%s}", c.ClientID, redactedIfSet(c.ClientSecret))
+}
+
+// GoString implements fmt.GoStringer for %#v, with the same redaction as String.
+func (c Credentials) GoString() string { return c.String() }
+
+func redactedIfSet(s string) string {
+	if s == "" {
+		return `""`
+	}
+	return "[REDACTED]"
 }

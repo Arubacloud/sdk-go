@@ -44,6 +44,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - CI: blocking `govulncheck` and `gosec` checks, read-only default token
   permissions, GitHub Actions pinned to commit SHAs and kept up to date by
   Dependabot. ([#373](https://github.com/Arubacloud/sdk-go/issues/373))
+- Debug logs of the REST client no longer contain secrets: in request and
+  response bodies, the values of sensitive JSON fields (passwords, secrets,
+  tokens, private keys, VPN pre-shared keys, kubeconfig content, cloud-init
+  user data) are replaced with `[REDACTED]`, non-JSON bodies are omitted,
+  and credential headers (`Authorization`, `Cookie`, `Set-Cookie`, API-key
+  and token headers) are redacted in both caller and response headers.
+  ([#374](https://github.com/Arubacloud/sdk-go/issues/374))
+- With Vault credentials and a file or Redis token repository, the token
+  is no longer stored under the AppRole secret ID: the key is now a SHA-256
+  of the Vault address, namespace and KV location. Existing persisted tokens
+  are not found under the new key and are simply re-issued.
+  ([#374](https://github.com/Arubacloud/sdk-go/issues/374))
+- Printing credentials or tokens (`%v`, `%+v`, `%#v`) no longer shows the
+  client secret or the access token.
+  ([#374](https://github.com/Arubacloud/sdk-go/issues/374))
 
 ---
 
