@@ -141,7 +141,7 @@ L'SDK Aruba Cloud per Go è configurato mediante un'API fluente che consente di 
     <tr>
       <td><code>WithFileTokenRepositoryFromStandardBaseDir()</code></td>
       <td>Configura il caching su file in <code>arubacloud-sdk-go</code> nella directory di cache dell'utente
-      (ad es. <code>~/.cache</code> su Linux, <code>~/Library/Caches</code> su macOS, <code>%LocalAppData%</code> su Windows).</td>
+      (ad es. <code>&#126;/.cache</code> su Linux, <code>&#126;/Library/Caches</code> su macOS, <code>%LocalAppData%</code> su Windows).</td>
       <td>Stesse regole di <code>WithFileTokenRepositoryFromBaseDir</code>. Non imposta il drift di scadenza; abbinare con
       <code>WithStandardTokenExpirationDriftSeconds()</code> o usare <code>WithStandardFileTokenRepository()</code>.</td>
     </tr>

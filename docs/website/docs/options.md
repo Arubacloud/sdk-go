@@ -158,7 +158,7 @@ recommended for production applications to avoid fetching a new token on every s
     <tr>
       <td><code>WithFileTokenRepositoryFromStandardBaseDir()</code></td>
       <td>Configures file caching in <code>arubacloud-sdk-go</code> under the user's cache directory
-      (e.g. <code>~/.cache</code> on Linux, <code>~/Library/Caches</code> on macOS, <code>%LocalAppData%</code> on Windows).</td>
+      (e.g. <code>&#126;/.cache</code> on Linux, <code>&#126;/Library/Caches</code> on macOS, <code>%LocalAppData%</code> on Windows).</td>
       <td>Same rules as <code>WithFileTokenRepositoryFromBaseDir</code>. Does not set the expiration drift; pair with
       <code>WithStandardTokenExpirationDriftSeconds()</code> or use <code>WithStandardFileTokenRepository()</code>.</td>
     </tr>
