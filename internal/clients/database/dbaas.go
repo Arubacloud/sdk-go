@@ -31,7 +31,7 @@ func (c *dbaasClientImpl) List(ctx context.Context, projectID string, params *ty
 		return nil, err
 	}
 
-	path := fmt.Sprintf(DBaaSPath, projectID)
+	path := restclient.BuildPath(DBaaSPath, projectID)
 	if params == nil {
 		params = &types.RequestParameters{
 			APIVersion: &DatabaseDBaaSListVersion,
@@ -60,7 +60,7 @@ func (c *dbaasClientImpl) Get(ctx context.Context, projectID string, dbaasID str
 		return nil, err
 	}
 
-	path := fmt.Sprintf(DBaaSItemPath, projectID, dbaasID)
+	path := restclient.BuildPath(DBaaSItemPath, projectID, dbaasID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -90,7 +90,7 @@ func (c *dbaasClientImpl) Create(ctx context.Context, projectID string, body typ
 		return nil, err
 	}
 
-	path := fmt.Sprintf(DBaaSPath, projectID)
+	path := restclient.BuildPath(DBaaSPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -157,7 +157,7 @@ func (c *dbaasClientImpl) Update(ctx context.Context, projectID string, database
 		return nil, err
 	}
 
-	path := fmt.Sprintf(DBaaSItemPath, projectID, databaseID)
+	path := restclient.BuildPath(DBaaSItemPath, projectID, databaseID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -221,7 +221,7 @@ func (c *dbaasClientImpl) Delete(ctx context.Context, projectID string, dbaasID 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(DBaaSItemPath, projectID, dbaasID)
+	path := restclient.BuildPath(DBaaSItemPath, projectID, dbaasID)
 
 	if params == nil {
 		params = &types.RequestParameters{

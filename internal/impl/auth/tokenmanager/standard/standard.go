@@ -110,6 +110,12 @@ func (m *TokenManager) InjectToken(ctx context.Context, r *http.Request) error {
 		}
 	}
 
+	// No token to inject: e.g. a static token manager with an empty repository,
+	// or a concurrent refresh that did not persist a token.
+	if token == nil {
+		return fmt.Errorf("no access token available: %w", auth.ErrTokenNotFound)
+	}
+
 	// Step 3: Injection
 	r.Header.Set("Authorization", fmt.Sprintf("Bearer %s", token.AccessToken))
 

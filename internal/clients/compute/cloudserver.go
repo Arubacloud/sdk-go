@@ -30,7 +30,7 @@ func (c *cloudServersClientImpl) List(ctx context.Context, projectID string, par
 		return nil, err
 	}
 
-	path := fmt.Sprintf(CloudServersPath, projectID)
+	path := restclient.BuildPath(CloudServersPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -60,7 +60,7 @@ func (c *cloudServersClientImpl) Get(ctx context.Context, projectID string, clou
 		return nil, err
 	}
 
-	path := fmt.Sprintf(CloudServerPath, projectID, cloudServerID)
+	path := restclient.BuildPath(CloudServerPath, projectID, cloudServerID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -90,7 +90,7 @@ func (c *cloudServersClientImpl) Create(ctx context.Context, projectID string, b
 		return nil, err
 	}
 
-	path := fmt.Sprintf(CloudServersPath, projectID)
+	path := restclient.BuildPath(CloudServersPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -157,7 +157,7 @@ func (c *cloudServersClientImpl) Update(ctx context.Context, projectID string, c
 		return nil, err
 	}
 
-	path := fmt.Sprintf(CloudServerPath, projectID, cloudServerID)
+	path := restclient.BuildPath(CloudServerPath, projectID, cloudServerID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -221,7 +221,7 @@ func (c *cloudServersClientImpl) Delete(ctx context.Context, projectID string, c
 		return nil, err
 	}
 
-	path := fmt.Sprintf(CloudServerPath, projectID, cloudServerID)
+	path := restclient.BuildPath(CloudServerPath, projectID, cloudServerID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -251,7 +251,7 @@ func (c *cloudServersClientImpl) PowerOn(ctx context.Context, projectID string, 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(CloudServerPowerOnPath, projectID, cloudServerID)
+	path := restclient.BuildPath(CloudServerPowerOnPath, projectID, cloudServerID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -281,7 +281,7 @@ func (c *cloudServersClientImpl) PowerOff(ctx context.Context, projectID string,
 		return nil, err
 	}
 
-	path := fmt.Sprintf(CloudServerPowerOffPath, projectID, cloudServerID)
+	path := restclient.BuildPath(CloudServerPowerOffPath, projectID, cloudServerID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -311,7 +311,7 @@ func (c *cloudServersClientImpl) AssociateSubnets(ctx context.Context, projectID
 		return nil, err
 	}
 
-	path := fmt.Sprintf(CloudServerAssociateSubnetsPath, projectID, cloudServerID)
+	path := restclient.BuildPath(CloudServerAssociateSubnetsPath, projectID, cloudServerID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -346,7 +346,7 @@ func (c *cloudServersClientImpl) AssociateSecurityGroups(ctx context.Context, pr
 		return nil, err
 	}
 
-	path := fmt.Sprintf(CloudServerAssociateSecurityGroupsPath, projectID, cloudServerID)
+	path := restclient.BuildPath(CloudServerAssociateSecurityGroupsPath, projectID, cloudServerID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -381,7 +381,7 @@ func (c *cloudServersClientImpl) AssociateElasticIPs(ctx context.Context, projec
 		return nil, err
 	}
 
-	path := fmt.Sprintf(CloudServerAssociateElasticIPsPath, projectID, cloudServerID)
+	path := restclient.BuildPath(CloudServerAssociateElasticIPsPath, projectID, cloudServerID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -416,7 +416,7 @@ func (c *cloudServersClientImpl) AttachDetachDataVolumes(ctx context.Context, pr
 		return nil, err
 	}
 
-	path := fmt.Sprintf(CloudServerAttachDetachDataVolumesPath, projectID, cloudServerID)
+	path := restclient.BuildPath(CloudServerAttachDetachDataVolumesPath, projectID, cloudServerID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -451,7 +451,7 @@ func (c *cloudServersClientImpl) SetPassword(ctx context.Context, projectID stri
 		return nil, err
 	}
 
-	path := fmt.Sprintf(CloudServerPasswordPath, projectID, cloudServerID)
+	path := restclient.BuildPath(CloudServerPasswordPath, projectID, cloudServerID)
 
 	if params == nil {
 		params = &types.RequestParameters{

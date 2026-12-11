@@ -25,7 +25,7 @@ func (c *snapshotsClientImpl) Update(ctx context.Context, projectID string, snap
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SnapshotPath, projectID, snapshotID)
+	path := restclient.BuildPath(SnapshotPath, projectID, snapshotID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -71,7 +71,7 @@ func (c *snapshotsClientImpl) List(ctx context.Context, projectID string, params
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SnapshotsPath, projectID)
+	path := restclient.BuildPath(SnapshotsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -101,7 +101,7 @@ func (c *snapshotsClientImpl) Get(ctx context.Context, projectID string, snapsho
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SnapshotPath, projectID, snapshotID)
+	path := restclient.BuildPath(SnapshotPath, projectID, snapshotID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -131,7 +131,7 @@ func (c *snapshotsClientImpl) Create(ctx context.Context, projectID string, body
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SnapshotsPath, projectID)
+	path := restclient.BuildPath(SnapshotsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -176,7 +176,7 @@ func (c *snapshotsClientImpl) Delete(ctx context.Context, projectID string, snap
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SnapshotPath, projectID, snapshotID)
+	path := restclient.BuildPath(SnapshotPath, projectID, snapshotID)
 
 	if params == nil {
 		params = &types.RequestParameters{

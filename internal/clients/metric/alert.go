@@ -2,7 +2,6 @@ package metric
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 
 	"github.com/Arubacloud/sdk-go/internal/restclient"
@@ -28,7 +27,7 @@ func (c *alertsClientImpl) List(ctx context.Context, projectID string, params *t
 		return nil, err
 	}
 
-	path := fmt.Sprintf(AlertsPath, projectID)
+	path := restclient.BuildPath(AlertsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{

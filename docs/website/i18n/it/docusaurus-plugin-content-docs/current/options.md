@@ -42,7 +42,7 @@ L'SDK Aruba Cloud per Go è configurato mediante un'API fluente che consente di 
     <tr>
       <td><code>WithBaseURL(baseURL)</code></td>
       <td>Sovrascrive l'URL API Aruba Cloud predefinito.</td>
-      <td>Il valore predefinito è <code>https://api.arubacloud.com</code>. Modificalo solo se devi puntare a un ambiente diverso.</td>
+      <td>Il valore predefinito è <code>https://api.arubacloud.com</code>. Modificalo solo se devi puntare a un ambiente diverso. Deve usare <code>https</code> (<code>http</code> è accettato solo per <code>localhost</code>).</td>
     </tr>
     <tr>
       <td><code>WithDefaultBaseURL()</code></td>
@@ -91,7 +91,7 @@ L'SDK Aruba Cloud per Go è configurato mediante un'API fluente che consente di 
     <tr>
       <td><code>WithTokenIssuerURL(url)</code></td>
       <td>Sovrascrive l'URL predefinito per l'endpoint del token OAuth2.</td>
-      <td>Il valore predefinito è <code>https://mylogin.aruba.it/auth/realms/cmp-new-apikey/protocol/openid-connect/token</code>. Modificalo solo se devi puntare a un endpoint di autenticazione diverso.</td>
+      <td>Il valore predefinito è <code>https://mylogin.aruba.it/auth/realms/cmp-new-apikey/protocol/openid-connect/token</code>. Modificalo solo se devi puntare a un endpoint di autenticazione diverso. Deve usare <code>https</code> (<code>http</code> è accettato solo per <code>localhost</code>).</td>
     </tr>
     <tr>
       <td><code>WithSecurityScopes(scopes ...)</code></td>

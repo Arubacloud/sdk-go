@@ -215,3 +215,38 @@ func TestProviderConnector_RequestToken(t *testing.T) {
 		require.Nil(t, token)
 	})
 }
+
+type countingTransport struct{ calls int }
+
+func (c *countingTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	c.calls++
+	return http.DefaultTransport.RoundTrip(r)
+}
+
+func TestProviderConnector_UsesConfiguredHTTPClient(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+
+	oauth2Server := SetupConfigurableTokenServer(t, MockServerConfig{
+		StatusCode:   http.StatusOK,
+		AccessToken:  accessToken,
+		ClientID:     clientID,
+		ClientSecret: clientSecret,
+		Scopes:       scopes,
+		ExpiresIn:    expireIn,
+	})
+	defer oauth2Server.Close()
+
+	credentialsRepository := NewMockCredentialsRepository(ctrl)
+	credentialsRepository.EXPECT().FetchCredentials(gomock.Any()).
+		Return(&auth.Credentials{ClientID: clientID, ClientSecret: clientSecret}, nil).Times(1)
+
+	transport := &countingTransport{}
+	providerConnector := NewProviderConnector(credentialsRepository, oauth2Server.URL, scopes).
+		WithHTTPClient(&http.Client{Transport: transport, Timeout: 5 * time.Second})
+
+	token, err := providerConnector.RequestToken(t.Context())
+	require.NoError(t, err)
+	require.Equal(t, accessToken, token.AccessToken)
+	require.Equal(t, 1, transport.calls, "the token exchange must go through the configured HTTP client")
+}

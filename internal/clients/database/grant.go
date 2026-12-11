@@ -31,7 +31,7 @@ func (c *grantsClientImpl) List(ctx context.Context, projectID string, dbaasID s
 		return nil, err
 	}
 
-	path := fmt.Sprintf(GrantsPath, projectID, dbaasID, databaseID)
+	path := restclient.BuildPath(GrantsPath, projectID, dbaasID, databaseID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -61,7 +61,7 @@ func (c *grantsClientImpl) Get(ctx context.Context, projectID string, dbaasID st
 		return nil, err
 	}
 
-	path := fmt.Sprintf(GrantItemPath, projectID, dbaasID, databaseID, grantID)
+	path := restclient.BuildPath(GrantItemPath, projectID, dbaasID, databaseID, grantID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -91,7 +91,7 @@ func (c *grantsClientImpl) Create(ctx context.Context, projectID string, dbaasID
 		return nil, err
 	}
 
-	path := fmt.Sprintf(GrantsPath, projectID, dbaasID, databaseID)
+	path := restclient.BuildPath(GrantsPath, projectID, dbaasID, databaseID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -155,7 +155,7 @@ func (c *grantsClientImpl) Update(ctx context.Context, projectID string, dbaasID
 		return nil, err
 	}
 
-	path := fmt.Sprintf(GrantItemPath, projectID, dbaasID, databaseID, grantID)
+	path := restclient.BuildPath(GrantItemPath, projectID, dbaasID, databaseID, grantID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -219,7 +219,7 @@ func (c *grantsClientImpl) Delete(ctx context.Context, projectID string, dbaasID
 		return nil, err
 	}
 
-	path := fmt.Sprintf(GrantItemPath, projectID, dbaasID, databaseID, grantID)
+	path := restclient.BuildPath(GrantItemPath, projectID, dbaasID, databaseID, grantID)
 
 	if params == nil {
 		params = &types.RequestParameters{

@@ -2,7 +2,6 @@ package audit
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 
 	"github.com/Arubacloud/sdk-go/internal/restclient"
@@ -29,7 +28,7 @@ func (s *eventsClientImpl) List(ctx context.Context, projectID string, params *t
 		return nil, err
 	}
 
-	path := fmt.Sprintf(EventsPath, projectID)
+	path := restclient.BuildPath(EventsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{

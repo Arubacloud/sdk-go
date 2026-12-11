@@ -36,7 +36,7 @@ func (c *securityGroupsClientImpl) List(ctx context.Context, projectID string, v
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SecurityGroupsPath, projectID, vpcID)
+	path := restclient.BuildPath(SecurityGroupsPath, projectID, vpcID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -66,7 +66,7 @@ func (c *securityGroupsClientImpl) Get(ctx context.Context, projectID string, vp
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SecurityGroupPath, projectID, vpcID, securityGroupID)
+	path := restclient.BuildPath(SecurityGroupPath, projectID, vpcID, securityGroupID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -96,7 +96,7 @@ func (c *securityGroupsClientImpl) Create(ctx context.Context, projectID string,
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SecurityGroupsPath, projectID, vpcID)
+	path := restclient.BuildPath(SecurityGroupsPath, projectID, vpcID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -159,7 +159,7 @@ func (c *securityGroupsClientImpl) Update(ctx context.Context, projectID string,
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SecurityGroupPath, projectID, vpcID, securityGroupID)
+	path := restclient.BuildPath(SecurityGroupPath, projectID, vpcID, securityGroupID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -219,7 +219,7 @@ func (c *securityGroupsClientImpl) Delete(ctx context.Context, projectID string,
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SecurityGroupPath, projectID, vpcID, securityGroupID)
+	path := restclient.BuildPath(SecurityGroupPath, projectID, vpcID, securityGroupID)
 
 	if params == nil {
 		params = &types.RequestParameters{

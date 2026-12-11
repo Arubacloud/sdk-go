@@ -47,7 +47,8 @@ production-ready setup for the most common use case (Client Credentials authenti
       <td><code>WithBaseURL(baseURL)</code></td>
       <td>Overrides the default Aruba Cloud API URL.</td>
       <td>The default is <code>https://api.arubacloud.com</code>. You should only change this if you need to
-      target a different environment.</td>
+      target a different environment. Must use <code>https</code> (<code>http</code> is accepted only for
+      <code>localhost</code>).</td>
     </tr>
     <tr>
       <td><code>WithDefaultBaseURL()</code></td>
@@ -104,7 +105,8 @@ production-ready setup for the most common use case (Client Credentials authenti
       <td><code>WithTokenIssuerURL(url)</code></td>
       <td>Overrides the default URL for the OAuth2 token endpoint.</td>
       <td>The default is <code>https://mylogin.aruba.it/auth/realms/cmp-new-apikey/protocol/openid-connect/token</code>. You should only change this if you need to
-      target a different authentication endpoint.</td>
+      target a different authentication endpoint. Must use <code>https</code> (<code>http</code> is accepted only
+      for <code>localhost</code>).</td>
     </tr>
     <tr>
       <td><code>WithSecurityScopes(scopes ...)</code></td>
