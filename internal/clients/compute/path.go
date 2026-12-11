@@ -12,7 +12,7 @@ const (
 	CloudServerPath                        = "/projects/%s/providers/Aruba.Compute/cloudServers/%s"
 	CloudServerPowerOnPath                 = "/projects/%s/providers/Aruba.Compute/cloudServers/%s/poweron"
 	CloudServerPowerOffPath                = "/projects/%s/providers/Aruba.Compute/cloudServers/%s/poweroff"
-	CloudServerPasswordPath                = "/projects/%s/providers/Aruba.Compute/cloudServers/%s/password"
+	CloudServerPasswordPath                = "/projects/%s/providers/Aruba.Compute/cloudServers/%s/password" // #nosec G101 -- URL path, not a credential
 	CloudServerAssociateSubnetsPath        = "/projects/%s/providers/Aruba.Compute/cloudServers/%s/associateDisassociateSubnets"
 	CloudServerAssociateSecurityGroupsPath = "/projects/%s/providers/Aruba.Compute/cloudServers/%s/associateDisassociateSecurityGroups"
 	CloudServerAssociateElasticIPsPath     = "/projects/%s/providers/Aruba.Compute/cloudServers/%s/associateDisassociateElasticIPs"

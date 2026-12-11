@@ -490,7 +490,7 @@ func (o *Options) WithLoggerType(loggerType LoggerType) *Options {
 const (
 	defaultBaseURL        = "https://api.arubacloud.com"
 	defaultLoggerType     = LoggerNoLog
-	defaultTokenIssuerURL = "https://mylogin.aruba.it/auth/realms/cmp-new-apikey/protocol/openid-connect/token"
+	defaultTokenIssuerURL = "https://mylogin.aruba.it/auth/realms/cmp-new-apikey/protocol/openid-connect/token" // #nosec G101 -- public token endpoint URL, not a credential
 )
 
 // DefaultOptions creates a ready-to-use configuration for the production environment
@@ -561,7 +561,7 @@ func (o *Options) WithNoLogs() *Options {
 // Token Manager Options Helpers
 
 const (
-	stdRedisURI                        = "redis://admin:admin@localhost:6379/0"
+	stdRedisURI                        = "redis://admin:admin@localhost:6379/0" // #nosec G101 -- local-development default, to be removed by #375
 	stdFileBaseDir                     = "/tmp/sdk-go"
 	stdTokenExpirationDriftSeconds int = 300
 )

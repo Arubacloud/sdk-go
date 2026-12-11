@@ -26,6 +26,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Go 1.26 is now required** (`go 1.26.0`, toolchain `go1.26.12`). Go 1.24 no
+  longer receives security fixes, and the fixed versions of `golang.org/x/net`
+  and `golang.org/x/oauth2` require Go 1.26. Consumers must build with Go 1.26
+  or later. ([#373](https://github.com/Arubacloud/sdk-go/issues/373))
+
+### Security
+
+- Updated dependencies with known vulnerabilities reachable from the SDK:
+  `golang.org/x/net` v0.65.0, `golang.org/x/text` v0.45.0,
+  `github.com/go-jose/go-jose/v4` v4.1.9, `github.com/hashicorp/vault/api`
+  v1.23.0, `golang.org/x/oauth2` v0.38.0, `github.com/redis/go-redis/v9`
+  v9.24.1. `govulncheck` reports no reachable vulnerability on Go 1.26.12.
+  ([#373](https://github.com/Arubacloud/sdk-go/issues/373))
+- CI: blocking `govulncheck` and `gosec` checks, read-only default token
+  permissions, GitHub Actions pinned to commit SHAs and kept up to date by
+  Dependabot. ([#373](https://github.com/Arubacloud/sdk-go/issues/373))
+
 ---
 
 ## [1.2.0] — 2026-12-10

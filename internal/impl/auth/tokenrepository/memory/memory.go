@@ -79,7 +79,7 @@ func NewTokenProxyWithRandomExpirationDriftSeconds(persistentRepository auth.Tok
 		persistentRepository: persistentRepository,
 
 		// 1 + rand... ensures at least 1 second of safety buffer.
-		expirationDriftSeconds: 1 + rand.Uint32N(maxExpirationDriftSeconds),
+		expirationDriftSeconds: 1 + rand.Uint32N(maxExpirationDriftSeconds), // #nosec G404 -- refresh jitter, not security-sensitive
 	}
 }
 

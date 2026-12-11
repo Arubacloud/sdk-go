@@ -1,0 +1,20 @@
+# Keeps the module dependencies and the commit-pinned GitHub Actions up to date.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    labels: [dependencies, go]
+    groups:
+      go-dependencies:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: [dependencies, Infrastructure]
+    groups:
+      github-actions:
+        patterns: ["*"]
