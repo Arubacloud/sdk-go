@@ -1,4 +1,5 @@
-# Keeps the module dependencies and the commit-pinned GitHub Actions up to date.
+# Keeps the module dependencies, the commit-pinned GitHub Actions and the
+# documentation site dependencies up to date.
 version: 2
 updates:
   - package-ecosystem: gomod
@@ -17,4 +18,14 @@ updates:
     labels: [dependencies, Infrastructure]
     groups:
       github-actions:
+        patterns: ["*"]
+
+  # Build dependencies of the documentation site (not part of the Go module).
+  - package-ecosystem: npm
+    directory: /docs/website
+    schedule:
+      interval: weekly
+    labels: [dependencies, documentation]
+    groups:
+      docs-dependencies:
         patterns: ["*"]
