@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [1.3.0] — 2026-12-11
+
 ### Added
 
 - **KaaS preset networking** (`pkg/aruba`): `KaaS.WithPresetNetworking()` sends
@@ -33,11 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   or subnet is needed (as in v0.1.x). `WithoutPresetNetworking()` sends
   `preset: false` explicitly, and `PresetNetworking()` reports the value read
   from the API. `Create` refuses preset networking combined with `WithVPC` or
-  `WithSubnet`. ([#358](https://github.com/Arubacloud/sdk-go/issues/358))
-
----
-
-## [1.3.0] — 2026-12-11
+  `WithSubnet`. ([#358](https://github.com/Arubacloud/sdk-go/issues/358), [#388](https://github.com/Arubacloud/sdk-go/pull/388))
 
 ### Changed
 
