@@ -41,6 +41,9 @@ type KaaS struct {
 	vpcRef    *string
 	subnetRef *string
 
+	// preset requests Aruba-managed (preset) networking instead of VPC/subnet refs.
+	preset *bool
+
 	// Plain-string / scalar body fields.
 	securityGroupName    *string
 	nodeCIDRAddress      *string
@@ -225,10 +228,23 @@ func (k *KaaS) WithAPIServerAccessProfile(p *types.KaaSAPIServerAccessProfilePro
 	return k
 }
 
-// WithVPC binds the KaaS cluster to the given VPC by URI. Required before Create.
+// WithPresetNetworking requests preset networking: Aruba creates and manages
+// the network of the cluster, so WithVPC and WithSubnet are not needed.
+// It cannot be combined with WithVPC or WithSubnet: Create returns an error.
+// The choice is fixed at creation and is not sent on Update.
+func (k *KaaS) WithPresetNetworking() *KaaS { v := true; k.preset = &v; return k }
+
+// WithoutPresetNetworking explicitly sends preset=false: the cluster uses the
+// VPC and subnet set with WithVPC and WithSubnet. Without either call the
+// field is omitted and the API applies its default.
+func (k *KaaS) WithoutPresetNetworking() *KaaS { v := false; k.preset = &v; return k }
+
+// WithVPC binds the KaaS cluster to the given VPC by URI. Required before Create,
+// unless WithPresetNetworking is used.
 func (k *KaaS) WithVPC(v Ref) *KaaS { return k.setSingleRef("WithVPC", v, &k.vpcRef) }
 
-// WithSubnet binds the KaaS cluster to the given subnet by URI. Required before Create.
+// WithSubnet binds the KaaS cluster to the given subnet by URI. Required before Create,
+// unless WithPresetNetworking is used.
 func (k *KaaS) WithSubnet(s Ref) *KaaS { return k.setSingleRef("WithSubnet", s, &k.subnetRef) }
 
 func (k *KaaS) setSingleRef(label string, ref Ref, dst **string) *KaaS {
@@ -332,6 +348,10 @@ func (k *KaaS) VPC() string {
 	}
 	return kaasDeref(k.vpcRef)
 }
+
+// PresetNetworking reports whether the cluster uses preset (Aruba-managed)
+// networking: set with WithPresetNetworking, or read from the API response.
+func (k *KaaS) PresetNetworking() bool { return k.preset != nil && *k.preset }
 
 // Subnet returns the subnet URI for this cluster, or "" if unset.
 func (k *KaaS) Subnet() string {
@@ -450,6 +470,7 @@ func (k *KaaS) toRequest() types.KaaSRequest {
 			Name:    kaasDeref(k.nodeCIDRName),
 		},
 		PodCIDR: k.podCIDR,
+		Preset:  k.preset,
 		KubernetesVersion: types.KubernetesVersionInfoRequest{Value: func() KubernetesVersion {
 			if k.kubernetesVersion != nil {
 				return *k.kubernetesVersion
@@ -559,6 +580,8 @@ func (k *KaaS) fromResponse(resp *types.KaaSResponse) {
 }
 
 func (k *KaaS) kaasHydrateCacheFromProps(props types.KaaSPropertiesResponse) {
+	preset := props.Preset
+	k.preset = &preset
 	if props.VPC.URI != nil && *props.VPC.URI != "" {
 		v := *props.VPC.URI
 		k.vpcRef = &v
@@ -722,6 +745,9 @@ func (a *kaasClientAdapter) Create(ctx context.Context, k *KaaS, opts ...CallOpt
 	}
 	if k.ProjectID() == "" {
 		return k, fmt.Errorf("Create: KaaS has no parent project — call InProject first")
+	}
+	if k.PresetNetworking() && (k.vpcRef != nil || k.subnetRef != nil) {
+		return k, fmt.Errorf("Create: WithPresetNetworking cannot be combined with WithVPC or WithSubnet")
 	}
 	co := applyCallOptions(opts)
 	rp := co.toRequestParameters()
