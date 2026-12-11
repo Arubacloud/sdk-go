@@ -2,7 +2,7 @@
 
 ## Module
 
-`github.com/Arubacloud/sdk-go` — Official Go SDK for the Aruba Cloud API (Go 1.24+, currently Alpha / unstable API).
+`github.com/Arubacloud/sdk-go` — Official Go SDK for the Aruba Cloud API (Go 1.26+, currently Alpha / unstable API).
 
 ## Package layout
 
