@@ -26,6 +26,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **KaaS preset networking** (`pkg/aruba`): `KaaS.WithPresetNetworking()` sends
+  `preset: true`, so Aruba creates and manages the cluster network and no VPC
+  or subnet is needed (as in v0.1.x). `WithoutPresetNetworking()` sends
+  `preset: false` explicitly, and `PresetNetworking()` reports the value read
+  from the API. `Create` refuses preset networking combined with `WithVPC` or
+  `WithSubnet`. ([#358](https://github.com/Arubacloud/sdk-go/issues/358))
+
 ---
 
 ## [1.3.0] — 2026-12-11
