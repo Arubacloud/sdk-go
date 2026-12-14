@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 
 	"github.com/Arubacloud/sdk-go/internal/restclient"
@@ -54,14 +55,16 @@ func (c *ResourceClient[Req, Resp, L]) collectionPath(parentIDs []string) (strin
 	if err := validateIDs(c.kind, append([]string{"project"}, c.segments[:len(c.segments)-1]...), parentIDs); err != nil {
 		return "", err
 	}
+	// IDs are escaped as single path segments, as restclient.BuildPath does,
+	// so that an ID can never add segments, query parameters or a fragment.
 	var b strings.Builder
-	fmt.Fprintf(&b, c.prefix, parentIDs[0])
+	fmt.Fprintf(&b, c.prefix, url.PathEscape(parentIDs[0]))
 	for i, seg := range c.segments {
 		b.WriteString("/")
 		b.WriteString(seg)
 		if i+1 < len(parentIDs) {
 			b.WriteString("/")
-			b.WriteString(parentIDs[i+1])
+			b.WriteString(url.PathEscape(parentIDs[i+1]))
 		}
 	}
 	return b.String(), nil
@@ -80,7 +83,7 @@ func (c *ResourceClient[Req, Resp, L]) itemPath(ids []string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return p + "/" + ids[len(ids)-1], nil
+	return p + "/" + url.PathEscape(ids[len(ids)-1]), nil
 }
 
 func validateIDs(kind string, names, ids []string) error {

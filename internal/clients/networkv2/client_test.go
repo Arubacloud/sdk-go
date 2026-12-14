@@ -124,3 +124,31 @@ func TestResourceClient_ErrorBody(t *testing.T) {
 		t.Errorf("status=%d error=%v", resp.StatusCode, resp.Error)
 	}
 }
+
+func TestResourceClient_EscapesIDs(t *testing.T) {
+	ctx := context.Background()
+	var escapedPath, rawQuery string
+	srv := testutil.NewMockServer(t, func(w http.ResponseWriter, r *http.Request) {
+		escapedPath, rawQuery = r.URL.EscapedPath(), r.URL.RawQuery
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"metadata":{"id":"x"}}`)
+	})
+	c := NewResourceClient[any, types.SubnetV2Response, types.SubnetV2ListResponse](testutil.NewClient(t, srv.URL), "Subnet", SubnetSegments)
+
+	if _, err := c.Get(ctx, []string{"p/x", "v?y=1", "s#f"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	want := "/projects/p%2Fx/providers/Aruba.Network/vpcs/v%3Fy=1/subnets/s%23f"
+	if escapedPath != want {
+		t.Errorf("path = %q, want %q", escapedPath, want)
+	}
+	if rawQuery != "api-version=2.0" {
+		t.Errorf("query = %q, want only api-version", rawQuery)
+	}
+
+	for _, id := range []string{".", ".."} {
+		if _, err := c.Get(ctx, []string{"p", "v", id}, nil); err == nil {
+			t.Errorf("expected error for subnet ID %q", id)
+		}
+	}
+}
