@@ -30,7 +30,7 @@ func TestTokenRepository_FetchToken(t *testing.T) {
 
 		mockRedis.
 			EXPECT().
-			Get(gomock.Any(), "user-123").
+			Get(gomock.Any(), KeyPrefix+"user-123").
 			Return("", errors.New("redis: connection error"))
 
 		// When we try to fetch the token
@@ -52,7 +52,7 @@ func TestTokenRepository_FetchToken(t *testing.T) {
 		// Empty value to simulate no token
 		mockRedis.
 			EXPECT().
-			Get(gomock.Any(), "user-123").
+			Get(gomock.Any(), KeyPrefix+"user-123").
 			Return("", auth.ErrTokenNotFound)
 
 		// When we try to fetch the token
@@ -74,7 +74,7 @@ func TestTokenRepository_FetchToken(t *testing.T) {
 
 		mockRedis.
 			EXPECT().
-			Get(gomock.Any(), "user-123").
+			Get(gomock.Any(), KeyPrefix+"user-123").
 			Return("token", nil)
 
 		// When we try to fetch the token
@@ -101,7 +101,7 @@ func TestTokenRepository_FetchToken(t *testing.T) {
 
 		mockRedis.
 			EXPECT().
-			Get(gomock.Any(), "user-123").
+			Get(gomock.Any(), KeyPrefix+"user-123").
 			Return(string(tokenJSON), nil)
 
 		// When we try to fetch the token
@@ -130,7 +130,7 @@ func TestTokenRepository_SaveToken(t *testing.T) {
 
 		mockRedis.
 			EXPECT().
-			Set(gomock.Any(), "user-123", tokenJSON, gomock.Any()).
+			Set(gomock.Any(), KeyPrefix+"user-123", tokenJSON, gomock.Any()).
 			Return(nil)
 		// When we try to save the token
 		err := tokenRepository.SaveToken(t.Context(), token)
@@ -156,7 +156,7 @@ func TestTokenRepository_SaveToken(t *testing.T) {
 
 		mockRedis.
 			EXPECT().
-			Set(gomock.Any(), "user-123", tokenJSON, gomock.Any()).
+			Set(gomock.Any(), KeyPrefix+"user-123", tokenJSON, gomock.Any()).
 			Return(errors.New("malformed token"))
 		// When we try to
 

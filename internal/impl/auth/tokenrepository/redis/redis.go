@@ -12,11 +12,16 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
+// KeyPrefix is prepended to every key the repository reads and writes, so
+// that SDK tokens never collide with other data in the same Redis database.
+const KeyPrefix = "arubacloud-sdk-go:token:"
+
 // TokenRepository implements auth.TokenRepository using Redis as backend.
-// It stores and retrieves tokens associated with a specific client ID.
+// It stores and retrieves tokens associated with a specific client ID, under
+// the key KeyPrefix + clientID.
 type TokenRepository struct {
 	redisClient RedisClient
-	clientID    string
+	key         string
 }
 
 // RedisAdapter is a thin wrapper over Redis that exposes a simple,
@@ -52,7 +57,7 @@ type RedisClient interface {
 func NewRedisTokenRepository(clientID string, client RedisClient) *TokenRepository {
 	return &TokenRepository{
 		redisClient: client,
-		clientID:    clientID,
+		key:         KeyPrefix + clientID,
 	}
 }
 
@@ -66,7 +71,7 @@ func NewRedisAdapter(client RedisCmdClient) *RedisAdapter {
 // Returns ErrTokenNotFound if no token exists, or JSON decoding error if unmarshaling fails.
 func (tr *TokenRepository) FetchToken(ctx context.Context) (*auth.Token, error) {
 	// Retrieve raw string value from Redis
-	val, err := tr.redisClient.Get(ctx, tr.clientID)
+	val, err := tr.redisClient.Get(ctx, tr.key)
 
 	// If the specific domain error is returned, don't wrap it further.
 	if errors.Is(err, auth.ErrTokenNotFound) {
@@ -103,7 +108,7 @@ func (tr *TokenRepository) SaveToken(ctx context.Context, token *auth.Token) err
 	ttl := max(time.Until(token.Expiry), 1*time.Second)
 
 	// Save to Redis
-	err = tr.redisClient.Set(ctx, tr.clientID, tokenJSON, ttl)
+	err = tr.redisClient.Set(ctx, tr.key, tokenJSON, ttl)
 
 	return err
 }

@@ -3,8 +3,11 @@ package aruba
 import (
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -38,7 +41,7 @@ type Options struct {
 func (o *Options) validate() error {
 	var errs []error
 
-	if err := validateURL(o.baseURL, "base API URL"); err != nil {
+	if err := validateHTTPSURL(o.baseURL, "base API URL"); err != nil {
 		errs = append(errs, err)
 	}
 
@@ -173,7 +176,7 @@ func (ti *tokenIssuerOptions) validate() error {
 	//
 	// Basic Fields
 
-	if err := validateURL(ti.issuerURL, "token issuer URL"); err != nil {
+	if err := validateHTTPSURL(ti.issuerURL, "token issuer URL"); err != nil {
 		errs = append(errs, err)
 	}
 
@@ -490,7 +493,7 @@ func (o *Options) WithLoggerType(loggerType LoggerType) *Options {
 const (
 	defaultBaseURL        = "https://api.arubacloud.com"
 	defaultLoggerType     = LoggerNoLog
-	defaultTokenIssuerURL = "https://mylogin.aruba.it/auth/realms/cmp-new-apikey/protocol/openid-connect/token"
+	defaultTokenIssuerURL = "https://mylogin.aruba.it/auth/realms/cmp-new-apikey/protocol/openid-connect/token" // #nosec G101 -- public token endpoint URL, not a credential
 )
 
 // DefaultOptions creates a ready-to-use configuration for the production environment
@@ -561,8 +564,10 @@ func (o *Options) WithNoLogs() *Options {
 // Token Manager Options Helpers
 
 const (
-	stdRedisURI                        = "redis://admin:admin@localhost:6379/0"
-	stdFileBaseDir                     = "/tmp/sdk-go"
+	// stdRedisURI is a local Redis without credentials (development only).
+	stdRedisURI = "redis://localhost:6379/0"
+	// stdFileBaseDirName is created under the user's cache directory.
+	stdFileBaseDirName                 = "arubacloud-sdk-go"
 	stdTokenExpirationDriftSeconds int = 300
 )
 
@@ -650,7 +655,13 @@ func (o *Options) WithRedisTokenRepositoryFromURI(redisURI string) *Options {
 	return o
 }
 
-// WithRedisTokenRepositoryFromStandardURI configures Redis using localhost defaults.
+// WithRedisTokenRepositoryFromStandardURI configures Redis on localhost:6379,
+// database 0, without credentials or TLS.
+//
+// Deprecated: meant for local development only. Use
+// WithRedisTokenRepositoryFromURI with the address and credentials of your
+// Redis (rediss:// for TLS).
+//
 // Side Effect: Removes the token if previously set.
 // Side Effect: Disables File Token Repository.
 func (o *Options) WithRedisTokenRepositoryFromStandardURI() *Options {
@@ -658,6 +669,10 @@ func (o *Options) WithRedisTokenRepositoryFromStandardURI() *Options {
 }
 
 // WithStandardRedisTokenRepository configures localhost Redis with standard drift settings.
+//
+// Deprecated: meant for local development only. Use
+// WithRedisTokenRepositoryFromURI and WithStandardTokenExpirationDriftSeconds.
+//
 // Side Effect: Removes the token if previously set.
 // Side Effect: Disables File Token Repository.
 func (o *Options) WithStandardRedisTokenRepository() *Options {
@@ -679,14 +694,28 @@ func (o *Options) WithFileTokenRepositoryFromBaseDir(baseDir string) *Options {
 	return o
 }
 
-// WithFileTokenRepositoryFromStandardBaseDir configures file storage in /tmp/sdk-go.
+// WithFileTokenRepositoryFromStandardBaseDir configures file storage in the
+// "arubacloud-sdk-go" directory under the user's cache directory
+// (os.UserCacheDir: e.g. ~/.cache on Linux, ~/Library/Caches on macOS,
+// %LocalAppData% on Windows).
 // Side Effect: Removes the token if previously set.
 // Side Effect: Disables Redis Token Repository.
 func (o *Options) WithFileTokenRepositoryFromStandardBaseDir() *Options {
-	return o.WithFileTokenRepositoryFromBaseDir(stdFileBaseDir)
+	return o.WithFileTokenRepositoryFromBaseDir(standardFileBaseDir())
 }
 
-// WithStandardFileTokenRepository configures /tmp storage with standard drift settings.
+// standardFileBaseDir returns the standard token directory, or "" (rejected
+// by validation) when the user has no cache directory.
+func standardFileBaseDir() string {
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(cacheDir, stdFileBaseDirName)
+}
+
+// WithStandardFileTokenRepository configures file storage in the user's cache
+// directory (see WithFileTokenRepositoryFromStandardBaseDir) with standard drift settings.
 // Side Effect: Removes the token if previously set.
 // Side Effect: Disables Redis Token Repository.
 func (o *Options) WithStandardFileTokenRepository() *Options {
@@ -757,4 +786,29 @@ func validateURL(rawURL, fieldName string) error {
 	}
 
 	return nil
+}
+
+// validateHTTPSURL is validateURL for URLs that receive credentials (the API
+// and the token issuer): it requires https, except for loopback hosts
+// (localhost, 127.0.0.0/8, ::1), so that local test servers keep working.
+func validateHTTPSURL(rawURL, fieldName string) error {
+	if err := validateURL(rawURL, fieldName); err != nil {
+		return err
+	}
+	u, err := url.ParseRequestURI(rawURL)
+	if err != nil {
+		return fmt.Errorf("%s is malformed: %w", fieldName, err)
+	}
+	if u.Scheme == "https" || isLoopbackHost(u.Hostname()) {
+		return nil
+	}
+	return fmt.Errorf("%s must use https (http is allowed only for localhost): credentials would be sent in cleartext", fieldName)
+}
+
+func isLoopbackHost(host string) bool {
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }

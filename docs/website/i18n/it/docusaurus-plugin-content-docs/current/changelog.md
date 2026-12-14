@@ -32,6 +32,98 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.3.0] — 2026-12-11
+
+### Added
+
+- **KaaS preset networking** (`pkg/aruba`): `KaaS.WithPresetNetworking()` sends
+  `preset: true`, so Aruba creates and manages the cluster network and no VPC
+  or subnet is needed (as in v0.1.x). `WithoutPresetNetworking()` sends
+  `preset: false` explicitly, and `PresetNetworking()` reports the value read
+  from the API. `Create` refuses preset networking combined with `WithVPC` or
+  `WithSubnet`. ([#358](https://github.com/Arubacloud/sdk-go/issues/358), [#388](https://github.com/Arubacloud/sdk-go/pull/388))
+
+### Changed
+
+- **Go 1.26 is now required** (`go 1.26.0`, toolchain `go1.26.12`). Go 1.24 no
+  longer receives security fixes, and the fixed versions of `golang.org/x/net`
+  and `golang.org/x/oauth2` require Go 1.26. Consumers must build with Go 1.26
+  or later. ([#373](https://github.com/Arubacloud/sdk-go/issues/373), [#377](https://github.com/Arubacloud/sdk-go/pull/377))
+
+### Security
+
+- Updated dependencies with known vulnerabilities reachable from the SDK:
+  `golang.org/x/net` v0.65.0, `golang.org/x/text` v0.45.0,
+  `github.com/go-jose/go-jose/v4` v4.1.9, `github.com/hashicorp/vault/api`
+  v1.23.0, `golang.org/x/oauth2` v0.38.0, `github.com/redis/go-redis/v9`
+  v9.24.1. `govulncheck` reports no reachable vulnerability on Go 1.26.12.
+  ([#373](https://github.com/Arubacloud/sdk-go/issues/373), [#377](https://github.com/Arubacloud/sdk-go/pull/377))
+- CI: blocking `govulncheck` and `gosec` checks, read-only default token
+  permissions, GitHub Actions pinned to commit SHAs and kept up to date by
+  Dependabot. ([#373](https://github.com/Arubacloud/sdk-go/issues/373), [#377](https://github.com/Arubacloud/sdk-go/pull/377))
+- Debug logs of the REST client no longer contain secrets: in request and
+  response bodies, the values of sensitive JSON fields (passwords, secrets,
+  tokens, private keys, VPN pre-shared keys, kubeconfig content, cloud-init
+  user data) are replaced with `[REDACTED]`, non-JSON bodies are omitted,
+  and credential headers (`Authorization`, `Cookie`, `Set-Cookie`, API-key
+  and token headers) are redacted in both caller and response headers.
+  ([#374](https://github.com/Arubacloud/sdk-go/issues/374), [#378](https://github.com/Arubacloud/sdk-go/pull/378))
+- With Vault credentials and a file or Redis token repository, the token
+  is no longer stored under the AppRole secret ID: the key is now a SHA-256
+  of the Vault address, namespace and KV location. Existing persisted tokens
+  are not found under the new key and are simply re-issued.
+  ([#374](https://github.com/Arubacloud/sdk-go/issues/374), [#378](https://github.com/Arubacloud/sdk-go/pull/378))
+- Printing credentials or tokens (`%v`, `%+v`, `%#v`) no longer shows the
+  client secret or the access token.
+  ([#374](https://github.com/Arubacloud/sdk-go/issues/374), [#378](https://github.com/Arubacloud/sdk-go/pull/378))
+- **File token repository** hardened
+  ([#375](https://github.com/Arubacloud/sdk-go/issues/375), [#379](https://github.com/Arubacloud/sdk-go/pull/379)):
+  - the standard directory (`WithStandardFileTokenRepository`,
+    `WithFileTokenRepositoryFromStandardBaseDir`) moves from the shared
+    `/tmp/sdk-go` to `arubacloud-sdk-go` under the user's cache directory
+    (`os.UserCacheDir()`);
+  - on Unix, a token directory that is not owned by the current user or is
+    writable by group or others is refused, and a token path that is not a
+    regular file owned by the user (e.g. a symbolic link) is rejected;
+  - tokens are written atomically (temporary file with mode `0600`, then
+    rename), so an existing symbolic link is replaced, never followed;
+  - client IDs that are not safe as a file name are hashed, so the token file
+    always stays inside the base directory.
+- **Redis token repository**: keys are prefixed with
+  `arubacloud-sdk-go:token:`, and the standard local URI no longer carries
+  the `admin:admin` credentials (`redis://localhost:6379/0`).
+  ([#375](https://github.com/Arubacloud/sdk-go/issues/375), [#379](https://github.com/Arubacloud/sdk-go/pull/379))
+- **Request building** hardened
+  ([#376](https://github.com/Arubacloud/sdk-go/issues/376), [#380](https://github.com/Arubacloud/sdk-go/pull/380)):
+  - Pagination links (`links.next` / `links.prev`) are followed only when
+    their scheme and host match the base URL; otherwise the request fails with
+    `ErrForeignURL`, so the bearer token is never sent elsewhere.
+  - Resource IDs are escaped as single path segments (`url.PathEscape`): an ID
+    can no longer add query parameters, a fragment or path segments to a
+    request. Paths with an empty, `.` or `..` segment (e.g. an empty ID) are
+    refused before any request is sent.
+  - The base URL and the token issuer URL must use `https`; `http` is accepted
+    only for loopback hosts (local testing).
+  - The OAuth2 token exchange uses the SDK HTTP client, so `WithTimeout` and
+    `WithCustomHTTPClient` (transport, proxy, CA) now apply to it as well
+    (it used `http.DefaultClient`, without timeout).
+  - Response bodies larger than 64 MiB are refused instead of being read into
+    memory, and a missing token now returns `ErrTokenNotFound` instead of
+    panicking.
+
+### Deprecated
+
+- `WithRedisTokenRepositoryFromStandardURI` and
+  `WithStandardRedisTokenRepository`: local development only; use
+  `WithRedisTokenRepositoryFromURI`.
+  ([#375](https://github.com/Arubacloud/sdk-go/issues/375), [#379](https://github.com/Arubacloud/sdk-go/pull/379))
+
+Upgrade note: tokens persisted at the old location or under the old Redis
+key are not found and are simply re-issued once. The old `/tmp/sdk-go`
+directory can be deleted.
+
+---
+
 ## [1.2.0] — 2026-12-10
 
 ### Added
@@ -1164,7 +1256,8 @@ Initial Alpha release of the Aruba Cloud SDK for Go.
 
 ---
 
-[Unreleased]: https://github.com/Arubacloud/sdk-go/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Arubacloud/sdk-go/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/Arubacloud/sdk-go/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Arubacloud/sdk-go/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Arubacloud/sdk-go/compare/v1.0.9...v1.1.0
 [1.0.9]: https://github.com/Arubacloud/sdk-go/compare/v1.0.8...v1.0.9

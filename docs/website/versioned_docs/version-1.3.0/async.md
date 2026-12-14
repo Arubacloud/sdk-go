@@ -10,7 +10,7 @@ The SDK exposes three layers for dealing with this:
 
 | Layer | When to use |
 |-------|-------------|
-| `WaitUntilReady(ctx)` | 95% of cases — block until the resource is ready (accepts `Active`, `Running`, `Stopped`, `NotUsed`, `Reserved`, `InUse`, `Used`) |
+| `WaitUntilReady(ctx)` | 95% of cases — block until the resource is ready (accepts `Active`, `Running`, `Stopped`, `Shutdown`, `NotUsed`, `Reserved`, `InUse`, `Used`) |
 | `WaitUntilActive(ctx)` | When you specifically need the `Active` state only |
 | `WaitUntilStates(ctx, []types.State{...}, opts...)` | Wait for any named states (e.g. `[]types.State{types.StateStopped}`) |
 | `WaitUntilGone(ctx)` | After `Delete` — block until the resource's `Get` returns HTTP 404 (fully removed) |
@@ -20,7 +20,7 @@ The SDK exposes three layers for dealing with this:
 
 ## `WaitUntilReady`
 
-After any `Create`, `Update`, or `Get`, call `WaitUntilReady` on the returned wrapper to block until the resource reaches any of the 7 healthy settled states: `Active`, `Running`, `Stopped`, `NotUsed`, `Reserved`, `InUse`, or `Used`.
+After any `Create`, `Update`, or `Get`, call `WaitUntilReady` on the returned wrapper to block until the resource reaches any of the 8 healthy settled states: `Active`, `Running`, `Stopped`, `Shutdown`, `NotUsed`, `Reserved`, `InUse`, or `Used`.
 
 ```go
 vpc, err := arubaClient.FromNetwork().VPCs().Create(ctx, vpc)
@@ -75,7 +75,8 @@ Use `WaitUntilStates` when you need to wait for one or more specific states — 
 
 ```go
 // Wait for a Cloud Server to fully stop after PowerOff
-if err := cs.WaitUntilStates(ctx, []types.State{types.StateStopped}); err != nil {
+// (a powered-off Cloud Server is reported as "Shutdown")
+if err := cs.WaitUntilStates(ctx, []types.State{types.StateShutdown, types.StateStopped}); err != nil {
     log.Fatalf("Cloud Server did not stop: %v", err)
 }
 ```
@@ -94,7 +95,7 @@ The same error-terminal-state early exit applies: if the resource reaches `"Erro
 
 `WaitUntilActive` and `WaitUntilReady` are convenience wrappers around `WaitUntilStates`:
 - `WaitUntilActive(ctx, opts...)` — equivalent to `WaitUntilStates(ctx, []types.State{types.StateActive}, opts...)`
-- `WaitUntilReady(ctx, opts...)` — equivalent to `WaitUntilStates(ctx, []types.State{types.StateActive, types.StateRunning, types.StateStopped, types.StateNotUsed, types.StateReserved, types.StateInUse, types.StateUsed}, opts...)`
+- `WaitUntilReady(ctx, opts...)` — equivalent to `WaitUntilStates(ctx, []types.State{types.StateActive, types.StateRunning, types.StateStopped, types.StateShutdown, types.StateNotUsed, types.StateReserved, types.StateInUse, types.StateUsed}, opts...)`
 
 ---
 

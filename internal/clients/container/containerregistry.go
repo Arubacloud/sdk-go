@@ -32,7 +32,7 @@ func (c *containerRegistryClientImpl) List(ctx context.Context, projectID string
 		return nil, err
 	}
 
-	path := fmt.Sprintf(ContainerRegistryPath, projectID)
+	path := restclient.BuildPath(ContainerRegistryPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -62,7 +62,7 @@ func (c *containerRegistryClientImpl) Get(ctx context.Context, projectID string,
 		return nil, err
 	}
 
-	path := fmt.Sprintf(ContainerRegistryItemPath, projectID, registryID)
+	path := restclient.BuildPath(ContainerRegistryItemPath, projectID, registryID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -92,7 +92,7 @@ func (c *containerRegistryClientImpl) Create(ctx context.Context, projectID stri
 		return nil, err
 	}
 
-	path := fmt.Sprintf(ContainerRegistryPath, projectID)
+	path := restclient.BuildPath(ContainerRegistryPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -155,7 +155,7 @@ func (c *containerRegistryClientImpl) Update(ctx context.Context, projectID stri
 		return nil, err
 	}
 
-	path := fmt.Sprintf(ContainerRegistryItemPath, projectID, registryID)
+	path := restclient.BuildPath(ContainerRegistryItemPath, projectID, registryID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -215,7 +215,7 @@ func (c *containerRegistryClientImpl) Delete(ctx context.Context, projectID stri
 		return nil, err
 	}
 
-	path := fmt.Sprintf(ContainerRegistryItemPath, projectID, registryID)
+	path := restclient.BuildPath(ContainerRegistryItemPath, projectID, registryID)
 
 	if params == nil {
 		params = &types.RequestParameters{

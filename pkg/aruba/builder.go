@@ -2,9 +2,12 @@
 package aruba
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 
 	vaultapi "github.com/hashicorp/vault/api"
 	redis_client "github.com/redis/go-redis/v9"
@@ -121,7 +124,7 @@ func buildRESTClient(options *Options) (*restclient.Client, error) {
 		return nil, err // TODO: better error handling
 	}
 
-	middleware, err := buildMiddleware(options)
+	middleware, err := buildMiddleware(options, httpClient)
 	if err != nil {
 		return nil, err // TODO: better error handling
 	}
@@ -160,9 +163,9 @@ func buildLogger(options *Options) (logger.Logger, error) {
 	return nil, fmt.Errorf("unknown logging type: %d", options.loggerType)
 }
 
-func buildMiddleware(options *Options) (interceptor.Interceptor, error) {
+func buildMiddleware(options *Options, httpClient *http.Client) (interceptor.Interceptor, error) {
 	// The token manager must be always the last to be bound
-	tokenManager, err := buildTokenManager(&options.tokenManager)
+	tokenManager, err := buildTokenManager(&options.tokenManager, httpClient)
 	if err != nil {
 		return nil, err // TODO: better error handling
 	}
@@ -218,14 +221,16 @@ func buildUserDefinedMiddleware(middleware interceptor.Interceptor, tokenManager
 //
 // Token Manager
 
-func buildTokenManager(options *tokenManagerOptions) (*std_token_manager.TokenManager, error) {
+// buildTokenManager builds the token manager. httpClient (the SDK HTTP client,
+// with the configured timeout and transport) is used for the token exchange.
+func buildTokenManager(options *tokenManagerOptions, httpClient *http.Client) (*std_token_manager.TokenManager, error) {
 	if options.token != nil {
 		return std_token_manager.NewStaticTokenManager(
 			memory_token_repo.NewTokenRepositoryWithAccessToken(*options.token),
 		), nil
 	}
 
-	providerConnector, err := buildProviderConnector(options.tokenIssuerOptions)
+	providerConnector, err := buildProviderConnector(options.tokenIssuerOptions, httpClient)
 	if err != nil {
 		return nil, err // TODO: better error handling
 	}
@@ -240,13 +245,14 @@ func buildTokenManager(options *tokenManagerOptions) (*std_token_manager.TokenMa
 	return tokenManager, nil
 }
 
-func buildProviderConnector(options *tokenIssuerOptions) (*oauth2_connector.ProviderConnector, error) {
+func buildProviderConnector(options *tokenIssuerOptions, httpClient *http.Client) (*oauth2_connector.ProviderConnector, error) {
 	credentialsRepository, err := buildCredentialsRepository(options)
 	if err != nil {
 		return nil, err // TODO: better error handling
 	}
 
-	return oauth2_connector.NewProviderConnector(credentialsRepository, options.issuerURL, options.scopes), nil
+	return oauth2_connector.NewProviderConnector(credentialsRepository, options.issuerURL, options.scopes).
+		WithHTTPClient(httpClient), nil
 }
 
 func buildCredentialsRepository(options *tokenIssuerOptions) (auth.CredentialsRepository, error) {
@@ -295,7 +301,9 @@ func buildTokenRepository(options *tokenIssuerOptions) (auth.TokenRepository, er
 	if options.clientCredentialOptions != nil {
 		keyIDComponent = options.clientCredentialOptions.clientID
 	} else if options.vaultCredentialsRepositoryOptions != nil {
-		keyIDComponent = options.vaultCredentialsRepositoryOptions.secretID
+		// Never derive the storage key from the AppRole secret ID: it would end
+		// up in a file name or a Redis key.
+		keyIDComponent = vaultTokenKey(options.vaultCredentialsRepositoryOptions)
 	}
 
 	var persistentTokenRepository auth.TokenRepository
@@ -736,4 +744,12 @@ func buildStorageBackupsClient(restClient *restclient.Client) (StorageBackupsCli
 
 func buildStorageRestoresClient(restClient *restclient.Client) (StorageRestoreClient, error) {
 	return newStorageRestoresClientAdapter(restClient), nil
+}
+
+// vaultTokenKey identifies the token of credentials read from Vault by where
+// the credentials are stored, not by any secret: a SHA-256 of the Vault
+// address, namespace and KV location.
+func vaultTokenKey(o *vaultCredentialsRepositoryOptions) string {
+	sum := sha256.Sum256([]byte(strings.Join([]string{o.vaultURI, o.namespace, o.kvMount, o.kvPrefix, o.kvPath}, "\x00")))
+	return "vault-" + hex.EncodeToString(sum[:])
 }

@@ -32,7 +32,7 @@ func (c *kaasClientImpl) List(ctx context.Context, projectID string, params *typ
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KaaSPath, projectID)
+	path := restclient.BuildPath(KaaSPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -62,7 +62,7 @@ func (c *kaasClientImpl) Get(ctx context.Context, projectID string, kaasID strin
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KaaSItemPath, projectID, kaasID)
+	path := restclient.BuildPath(KaaSItemPath, projectID, kaasID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -92,7 +92,7 @@ func (c *kaasClientImpl) Create(ctx context.Context, projectID string, body type
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KaaSPath, projectID)
+	path := restclient.BuildPath(KaaSPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -159,7 +159,7 @@ func (c *kaasClientImpl) Update(ctx context.Context, projectID string, kaasID st
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KaaSItemPath, projectID, kaasID)
+	path := restclient.BuildPath(KaaSItemPath, projectID, kaasID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -223,7 +223,7 @@ func (c *kaasClientImpl) Delete(ctx context.Context, projectID string, kaasID st
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KaaSItemPath, projectID, kaasID)
+	path := restclient.BuildPath(KaaSItemPath, projectID, kaasID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -253,7 +253,7 @@ func (c *kaasClientImpl) DownloadKubeconfig(ctx context.Context, projectID strin
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KaaSKubeconfigPath, projectID, kaasID)
+	path := restclient.BuildPath(KaaSKubeconfigPath, projectID, kaasID)
 
 	if params == nil {
 		params = &types.RequestParameters{

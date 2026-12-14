@@ -93,7 +93,7 @@ func TestTokenManager_InjectToken(t *testing.T) {
 		})
 	})
 
-	t.Run("should panic when using a nil connector", func(t *testing.T) {
+	t.Run("should return ErrTokenNotFound when using a nil connector and no token", func(t *testing.T) {
 		ctrl := gomock.NewController(t)
 		defer ctrl.Finish()
 
@@ -114,10 +114,13 @@ func TestTokenManager_InjectToken(t *testing.T) {
 		r, _ := http.NewRequest(http.MethodGet, "https://www.aruba.it/", nil)
 
 		// When we try to inject a token into the request
-		// Then it should panic
-		require.Panics(t, func() {
-			tokenManager.InjectToken(t.Context(), r)
+		// Then it should return ErrTokenNotFound instead of panicking
+		var err error
+		require.NotPanics(t, func() {
+			err = tokenManager.InjectToken(t.Context(), r)
 		})
+		require.ErrorIs(t, err, auth.ErrTokenNotFound)
+		require.Empty(t, r.Header.Get("Authorization"))
 	})
 
 	t.Run("should require a new token and save it when the repository does not have one", func(t *testing.T) {

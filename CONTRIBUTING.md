@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Go 1.22 or later
+- Go 1.26 or later
 - An Aruba Cloud account with API credentials (`CLIENT_ID`, `CLIENT_SECRET`)
 - `make` available in your PATH
 

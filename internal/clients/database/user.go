@@ -31,7 +31,7 @@ func (c *usersClientImpl) List(ctx context.Context, projectID string, dbaasID st
 		return nil, err
 	}
 
-	path := fmt.Sprintf(UsersPath, projectID, dbaasID)
+	path := restclient.BuildPath(UsersPath, projectID, dbaasID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -61,7 +61,7 @@ func (c *usersClientImpl) Get(ctx context.Context, projectID string, dbaasID str
 		return nil, err
 	}
 
-	path := fmt.Sprintf(UserItemPath, projectID, dbaasID, userID)
+	path := restclient.BuildPath(UserItemPath, projectID, dbaasID, userID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -91,7 +91,7 @@ func (c *usersClientImpl) Create(ctx context.Context, projectID string, dbaasID 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(UsersPath, projectID, dbaasID)
+	path := restclient.BuildPath(UsersPath, projectID, dbaasID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -155,7 +155,7 @@ func (c *usersClientImpl) Update(ctx context.Context, projectID string, dbaasID 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(UserItemPath, projectID, dbaasID, userID)
+	path := restclient.BuildPath(UserItemPath, projectID, dbaasID, userID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -219,7 +219,7 @@ func (c *usersClientImpl) Delete(ctx context.Context, projectID string, dbaasID 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(UserItemPath, projectID, dbaasID, userID)
+	path := restclient.BuildPath(UserItemPath, projectID, dbaasID, userID)
 
 	if params == nil {
 		params = &types.RequestParameters{

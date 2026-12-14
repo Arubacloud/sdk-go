@@ -2,7 +2,6 @@ package network
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 
 	"github.com/Arubacloud/sdk-go/internal/restclient"
@@ -26,7 +25,7 @@ func (c *loadBalancersClientImpl) List(ctx context.Context, projectID string, pa
 		return nil, err
 	}
 
-	path := fmt.Sprintf(LoadBalancersPath, projectID)
+	path := restclient.BuildPath(LoadBalancersPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -54,7 +53,7 @@ func (c *loadBalancersClientImpl) Get(ctx context.Context, projectID string, loa
 		return nil, err
 	}
 
-	path := fmt.Sprintf(LoadBalancerPath, projectID, loadBalancerID)
+	path := restclient.BuildPath(LoadBalancerPath, projectID, loadBalancerID)
 
 	if params == nil {
 		params = &types.RequestParameters{

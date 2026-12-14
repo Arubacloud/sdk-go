@@ -31,7 +31,7 @@ func (c *vpcPeeringRoutesClientImpl) List(ctx context.Context, projectID string,
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPCPeeringRoutesPath, projectID, vpcID, vpcPeeringID)
+	path := restclient.BuildPath(VPCPeeringRoutesPath, projectID, vpcID, vpcPeeringID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -61,7 +61,7 @@ func (c *vpcPeeringRoutesClientImpl) Get(ctx context.Context, projectID string, 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPCPeeringRoutePath, projectID, vpcID, vpcPeeringID, vpcPeeringRouteID)
+	path := restclient.BuildPath(VPCPeeringRoutePath, projectID, vpcID, vpcPeeringID, vpcPeeringRouteID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -91,7 +91,7 @@ func (c *vpcPeeringRoutesClientImpl) Create(ctx context.Context, projectID strin
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPCPeeringRoutesPath, projectID, vpcID, vpcPeeringID)
+	path := restclient.BuildPath(VPCPeeringRoutesPath, projectID, vpcID, vpcPeeringID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -154,7 +154,7 @@ func (c *vpcPeeringRoutesClientImpl) Update(ctx context.Context, projectID strin
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPCPeeringRoutePath, projectID, vpcID, vpcPeeringID, vpcPeeringRouteID)
+	path := restclient.BuildPath(VPCPeeringRoutePath, projectID, vpcID, vpcPeeringID, vpcPeeringRouteID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -214,7 +214,7 @@ func (c *vpcPeeringRoutesClientImpl) Delete(ctx context.Context, projectID strin
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPCPeeringRoutePath, projectID, vpcID, vpcPeeringID, vpcPeeringRouteID)
+	path := restclient.BuildPath(VPCPeeringRoutePath, projectID, vpcID, vpcPeeringID, vpcPeeringRouteID)
 
 	if params == nil {
 		params = &types.RequestParameters{

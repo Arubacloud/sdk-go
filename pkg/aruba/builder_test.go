@@ -4,7 +4,10 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -191,5 +194,66 @@ func TestNewClient_WithStaticToken(t *testing.T) {
 	}
 	if cli == nil {
 		t.Fatal("NewClient with static token returned nil")
+	}
+}
+
+func TestVaultTokenKey_DoesNotContainSecrets(t *testing.T) {
+	o := &vaultCredentialsRepositoryOptions{
+		vaultURI: "https://vault.example.com:8200", kvMount: "kv", kvPrefix: "aruba", kvPath: "tenant-a",
+		rolePath: "approle", roleID: "role-id-value", secretID: "secret-id-value",
+	}
+	key := vaultTokenKey(o)
+	if strings.Contains(key, "secret-id-value") || strings.Contains(key, "role-id-value") {
+		t.Fatalf("vaultTokenKey() = %q contains a credential", key)
+	}
+	if !strings.HasPrefix(key, "vault-") || len(key) != len("vault-")+64 {
+		t.Errorf("vaultTokenKey() = %q, want vault-<sha256 hex>", key)
+	}
+
+	other := *o
+	other.secretID = "rotated-secret-id"
+	if vaultTokenKey(&other) != key {
+		t.Error("vaultTokenKey() must not depend on the secret ID")
+	}
+	other.kvPath = "tenant-b"
+	if vaultTokenKey(&other) == key {
+		t.Error("vaultTokenKey() must differ for different credentials")
+	}
+}
+
+func TestStandardFileBaseDir_IsUnderUserCacheDir(t *testing.T) {
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("HOME", t.TempDir())
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		t.Skipf("no user cache dir: %v", err)
+	}
+	if got, want := standardFileBaseDir(), filepath.Join(cacheDir, "arubacloud-sdk-go"); got != want {
+		t.Errorf("standardFileBaseDir() = %q, want %q", got, want)
+	}
+}
+
+func TestValidateHTTPSURL(t *testing.T) {
+	ok := []string{
+		"https://api.arubacloud.com",
+		"http://localhost:8080",
+		"http://127.0.0.1:9999/token",
+		"http://[::1]:8080",
+	}
+	for _, u := range ok {
+		if err := validateHTTPSURL(u, "url"); err != nil {
+			t.Errorf("validateHTTPSURL(%q) = %v, want nil", u, err)
+		}
+	}
+	bad := []string{
+		"http://api.arubacloud.com",
+		"http://10.0.0.1/token",
+		"http://localhost.evil.example",
+		"ftp://api.arubacloud.com",
+	}
+	for _, u := range bad {
+		if err := validateHTTPSURL(u, "url"); err == nil {
+			t.Errorf("validateHTTPSURL(%q) = nil, want an error", u)
+		}
 	}
 }

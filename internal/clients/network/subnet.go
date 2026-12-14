@@ -36,7 +36,7 @@ func (c *subnetsClientImpl) List(ctx context.Context, projectID string, vpcID st
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SubnetsPath, projectID, vpcID)
+	path := restclient.BuildPath(SubnetsPath, projectID, vpcID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -66,7 +66,7 @@ func (c *subnetsClientImpl) Get(ctx context.Context, projectID string, vpcID str
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SubnetPath, projectID, vpcID, subnetID)
+	path := restclient.BuildPath(SubnetPath, projectID, vpcID, subnetID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -96,7 +96,7 @@ func (c *subnetsClientImpl) Create(ctx context.Context, projectID string, vpcID 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SubnetsPath, projectID, vpcID)
+	path := restclient.BuildPath(SubnetsPath, projectID, vpcID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -158,7 +158,7 @@ func (c *subnetsClientImpl) Update(ctx context.Context, projectID string, vpcID 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SubnetPath, projectID, vpcID, subnetID)
+	path := restclient.BuildPath(SubnetPath, projectID, vpcID, subnetID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -218,7 +218,7 @@ func (c *subnetsClientImpl) Delete(ctx context.Context, projectID string, vpcID 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(SubnetPath, projectID, vpcID, subnetID)
+	path := restclient.BuildPath(SubnetPath, projectID, vpcID, subnetID)
 
 	if params == nil {
 		params = &types.RequestParameters{

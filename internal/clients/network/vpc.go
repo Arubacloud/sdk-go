@@ -31,7 +31,7 @@ func (c *vpcsClientImpl) List(ctx context.Context, projectID string, params *typ
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPCNetworksPath, projectID)
+	path := restclient.BuildPath(VPCNetworksPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -61,7 +61,7 @@ func (c *vpcsClientImpl) Get(ctx context.Context, projectID string, vpcID string
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPCNetworkPath, projectID, vpcID)
+	path := restclient.BuildPath(VPCNetworkPath, projectID, vpcID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -91,7 +91,7 @@ func (c *vpcsClientImpl) Create(ctx context.Context, projectID string, body type
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPCNetworksPath, projectID)
+	path := restclient.BuildPath(VPCNetworksPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -154,7 +154,7 @@ func (c *vpcsClientImpl) Update(ctx context.Context, projectID string, vpcID str
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPCNetworkPath, projectID, vpcID)
+	path := restclient.BuildPath(VPCNetworkPath, projectID, vpcID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -214,7 +214,7 @@ func (c *vpcsClientImpl) Delete(ctx context.Context, projectID string, vpcID str
 		return nil, err
 	}
 
-	path := fmt.Sprintf(VPCNetworkPath, projectID, vpcID)
+	path := restclient.BuildPath(VPCNetworkPath, projectID, vpcID)
 
 	if params == nil {
 		params = &types.RequestParameters{

@@ -58,7 +58,7 @@ func (c *projectsClientImpl) Get(ctx context.Context, projectID string, params *
 		return nil, err
 	}
 
-	path := fmt.Sprintf(ProjectPath, projectID)
+	path := restclient.BuildPath(ProjectPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -147,7 +147,7 @@ func (c *projectsClientImpl) Update(ctx context.Context, projectID string, body 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(ProjectPath, projectID)
+	path := restclient.BuildPath(ProjectPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -207,7 +207,7 @@ func (c *projectsClientImpl) Delete(ctx context.Context, projectID string, param
 		return nil, err
 	}
 
-	path := fmt.Sprintf(ProjectPath, projectID)
+	path := restclient.BuildPath(ProjectPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{

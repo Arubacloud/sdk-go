@@ -2,7 +2,6 @@ package metric
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 
 	"github.com/Arubacloud/sdk-go/internal/restclient"
@@ -28,7 +27,7 @@ func (c *metricssClientImpl) List(ctx context.Context, projectID string, params 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(MetricsPath, projectID)
+	path := restclient.BuildPath(MetricsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{

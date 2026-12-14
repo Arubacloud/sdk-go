@@ -32,7 +32,7 @@ func (c *KeyClientImpl) List(ctx context.Context, projectID string, kmsID string
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KeysPath, projectID, kmsID)
+	path := restclient.BuildPath(KeysPath, projectID, kmsID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -66,7 +66,7 @@ func (c *KeyClientImpl) Get(ctx context.Context, projectID string, kmsID string,
 		return nil, fmt.Errorf("key ID cannot be empty")
 	}
 
-	path := fmt.Sprintf(KeyPath, projectID, kmsID, keyID)
+	path := restclient.BuildPath(KeyPath, projectID, kmsID, keyID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -96,7 +96,7 @@ func (c *KeyClientImpl) Create(ctx context.Context, projectID string, kmsID stri
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KeysPath, projectID, kmsID)
+	path := restclient.BuildPath(KeysPath, projectID, kmsID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -160,7 +160,7 @@ func (c *KeyClientImpl) Delete(ctx context.Context, projectID string, kmsID stri
 		return nil, fmt.Errorf("key ID cannot be empty")
 	}
 
-	path := fmt.Sprintf(KeyPath, projectID, kmsID, keyID)
+	path := restclient.BuildPath(KeyPath, projectID, kmsID, keyID)
 
 	if params == nil {
 		params = &types.RequestParameters{

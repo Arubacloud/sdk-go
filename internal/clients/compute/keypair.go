@@ -30,7 +30,7 @@ func (c *keyPairsClientImpl) List(ctx context.Context, projectID string, params 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KeyPairsPath, projectID)
+	path := restclient.BuildPath(KeyPairsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -60,7 +60,7 @@ func (c *keyPairsClientImpl) Get(ctx context.Context, projectID string, keyPairI
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KeyPairPath, projectID, keyPairID)
+	path := restclient.BuildPath(KeyPairPath, projectID, keyPairID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -90,7 +90,7 @@ func (c *keyPairsClientImpl) Create(ctx context.Context, projectID string, body 
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KeyPairsPath, projectID)
+	path := restclient.BuildPath(KeyPairsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -157,7 +157,7 @@ func (c *keyPairsClientImpl) Delete(ctx context.Context, projectID string, keyPa
 		return nil, err
 	}
 
-	path := fmt.Sprintf(KeyPairPath, projectID, keyPairID)
+	path := restclient.BuildPath(KeyPairPath, projectID, keyPairID)
 
 	if params == nil {
 		params = &types.RequestParameters{

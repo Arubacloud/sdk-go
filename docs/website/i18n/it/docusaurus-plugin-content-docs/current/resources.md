@@ -365,6 +365,25 @@ if err != nil {
 // kubeconfig è un []byte YAML kubeconfig
 ```
 
+**Rete preset**: per far creare e gestire ad Aruba la rete del cluster, chiama `WithPresetNetworking()` al posto di `WithVPC` e `WithSubnet`. Se lo combini con uno dei due, `Create` restituisce un errore. La scelta è fissata alla creazione.
+
+```go
+k, err := arubaClient.FromContainer().KaaS().Create(
+    ctx,
+    aruba.NewKaaS().
+        Named("my-cluster").
+        InProject(proj).
+        InRegion(aruba.RegionITBGBergamo).
+        WithKubernetesVersion(aruba.KubernetesVersion1323).
+        WithPresetNetworking().
+        WithNodePools(aruba.NewNodePool().
+            OfInstance(aruba.NodePoolInstanceK4A8).
+            Named("default-pool").
+            InZone(aruba.ZoneITBG1).
+            WithCount(3)).
+        BilledBy(aruba.BillingPeriodHour))
+```
+
 **Builder del node pool** — `aruba.NewNodePool()`:
 - `Named(name)` — nome del pool
 - `WithCount(n)` — numero di nodi
@@ -376,6 +395,7 @@ if err != nil {
 - `ID()`, `URI()`, `Name()`, `Tags()`
 - `KaaSID()` — ID cluster assegnato dal provider
 - `VPC()`, `Subnet()` — `aruba.Ref` alle risorse di rete collegate
+- `PresetNetworking()` — `bool`; `true` se il cluster usa la rete preset (gestita da Aruba)
 - `SecurityGroupName()` — nome del security group applicato
 - `KubernetesVersion()` — stringa della versione Kubernetes
 - `BillingPeriod()` — cadenza di fatturazione
@@ -393,7 +413,7 @@ if err != nil {
 - *Descriptive scalars*: `WithKubernetesVersion(KubernetesVersion)`, `WithPodCIDR(string)`, `WithMaxStorageQuotaGB(int)`, `WithIdentity(string, string)`
 - *Profilo accesso API server*: `EnablePrivateCluster()`, `WithAuthorizedIPRanges(...string)` (alias: `WithPrivateCluster()`)
 - *Attached config*: `WithVPC(Ref)`, `WithSubnet(Ref)`, `WithSecurityGroup(Ref)`, `WithNodeCIDR(string, string)`, `WithNodePools(...*NodePool)`, `WithoutNodePools()`, `ReplaceNodePools(...*NodePool)`
-- *Boolean state*: `HighlyAvailable()`
+- *Boolean state*: `HighlyAvailable()`, `WithHA(bool)` (`WithHA(false)` invia `ha: false` in modo esplicito), `WithPresetNetworking()`, `WithoutPresetNetworking()`
 - *Billing*: `BilledBy(BillingPeriod)`
 
 :::tip Esempio eseguibile

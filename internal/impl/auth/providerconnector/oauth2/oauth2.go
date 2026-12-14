@@ -23,6 +23,7 @@ type ProviderConnector struct {
 	credentialsRepository auth.CredentialsRepository
 	tokenURL              string
 	scopes                []string
+	httpClient            *http.Client
 }
 
 var _ auth.ProviderConnector = (*ProviderConnector)(nil)
@@ -36,6 +37,14 @@ func NewProviderConnector(credentialsRepository auth.CredentialsRepository, toke
 		tokenURL:              tokenURL,
 		scopes:                scopes,
 	}
+}
+
+// WithHTTPClient sets the HTTP client used for the token exchange, so that
+// it honors the same timeout and transport as API requests. A nil client
+// keeps the default (http.DefaultClient).
+func (c *ProviderConnector) WithHTTPClient(client *http.Client) *ProviderConnector {
+	c.httpClient = client
+	return c
 }
 
 // RequestToken retrieves the credentials from the repository and exchanges
@@ -53,6 +62,12 @@ func (c *ProviderConnector) RequestToken(ctx context.Context) (*auth.Token, erro
 		ClientSecret: credentials.ClientSecret,
 		TokenURL:     c.tokenURL,
 		Scopes:       c.scopes,
+	}
+
+	if c.httpClient != nil {
+		// Without this, golang.org/x/oauth2 uses http.DefaultClient: no
+		// timeout and none of the SDK transport settings (TLS, proxy).
+		ctx = context.WithValue(ctx, oauth2.HTTPClient, c.httpClient)
 	}
 
 	oauth2Token, err := oauth2Config.Token(ctx)

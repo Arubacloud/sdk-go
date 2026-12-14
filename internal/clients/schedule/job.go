@@ -31,7 +31,7 @@ func (c *jobsClientImpl) List(ctx context.Context, projectID string, params *typ
 		return nil, err
 	}
 
-	path := fmt.Sprintf(JobsPath, projectID)
+	path := restclient.BuildPath(JobsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -61,7 +61,7 @@ func (c *jobsClientImpl) Get(ctx context.Context, projectID string, scheduleJobI
 		return nil, err
 	}
 
-	path := fmt.Sprintf(JobPath, projectID, scheduleJobID)
+	path := restclient.BuildPath(JobPath, projectID, scheduleJobID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -91,7 +91,7 @@ func (c *jobsClientImpl) Create(ctx context.Context, projectID string, body type
 		return nil, err
 	}
 
-	path := fmt.Sprintf(JobsPath, projectID)
+	path := restclient.BuildPath(JobsPath, projectID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -154,7 +154,7 @@ func (c *jobsClientImpl) Update(ctx context.Context, projectID string, scheduleJ
 		return nil, err
 	}
 
-	path := fmt.Sprintf(JobPath, projectID, scheduleJobID)
+	path := restclient.BuildPath(JobPath, projectID, scheduleJobID)
 
 	if params == nil {
 		params = &types.RequestParameters{
@@ -214,7 +214,7 @@ func (c *jobsClientImpl) Delete(ctx context.Context, projectID string, scheduleJ
 		return nil, err
 	}
 
-	path := fmt.Sprintf(JobPath, projectID, scheduleJobID)
+	path := restclient.BuildPath(JobPath, projectID, scheduleJobID)
 
 	if params == nil {
 		params = &types.RequestParameters{
