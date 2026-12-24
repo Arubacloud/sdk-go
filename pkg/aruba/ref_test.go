@@ -32,8 +32,8 @@ func TestParseURIIDs(t *testing.T) {
 			want: map[string]string{"projects": "p", "providers": "Aruba.Network", "vpcs": "v", "securityGroups": "s"},
 		},
 		{
-			uri:  "/projects/p/providers/Aruba.Network/vpcs/v/securityGroups/s/rules/r",
-			want: map[string]string{"projects": "p", "providers": "Aruba.Network", "vpcs": "v", "securityGroups": "s", "rules": "r"},
+			uri:  "/projects/p/providers/Aruba.Network/vpcs/v/securityGroups/s/securityRules/r",
+			want: map[string]string{"projects": "p", "providers": "Aruba.Network", "vpcs": "v", "securityGroups": "s", "securityRules": "r"},
 		},
 		{
 			uri:  "/projects/p/providers/Aruba.Network/vpcs/v/vpcPeerings/pr",

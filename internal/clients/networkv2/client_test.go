@@ -45,7 +45,7 @@ func TestResourceClient_Paths(t *testing.T) {
 		{"igw", InternetGatewaySegments, []string{"p", "v", "r"}, "/projects/p/providers/Aruba.Network/vpcs/v/routers/r/internetGateways"},
 		{"nic", NetworkInterfaceSegments, []string{"p"}, "/projects/p/providers/Aruba.Network/networkInterfaces"},
 		{"sg", SecurityGroupSegments, []string{"p"}, "/projects/p/providers/Aruba.Network/securityGroups"},
-		{"rule", SecurityRuleSegments, []string{"p", "g"}, "/projects/p/providers/Aruba.Network/securityGroups/g/rules"},
+		{"rule", SecurityRuleSegments, []string{"p", "g"}, "/projects/p/providers/Aruba.Network/securityGroups/g/securityRules"},
 		{"eip", ElasticIPSegments, []string{"p"}, "/projects/p/providers/Aruba.Network/elasticIps"},
 		{"peering", VPCPeeringSegments, []string{"p"}, "/projects/p/providers/Aruba.Network/vpcPeerings"},
 	}

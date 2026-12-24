@@ -200,7 +200,7 @@ func TestNetworkV2_EndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatalf("rule: %v", err)
 	}
-	if rule.URI() != base+"/securityGroups/id05/rules/id06" || rule.RemoteCIDR() != "0.0.0.0/0" || rule.IPVersion() != IPVersionIPv4 {
+	if rule.URI() != base+"/securityGroups/id05/securityRules/id06" || rule.RemoteCIDR() != "0.0.0.0/0" || rule.IPVersion() != IPVersionIPv4 {
 		t.Fatalf("rule = %s %s %s", rule.URI(), rule.RemoteCIDR(), rule.IPVersion())
 	}
 	if from, to, ok := rule.Ports(); !ok || from != 443 || to != 443 {

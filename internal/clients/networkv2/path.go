@@ -13,7 +13,7 @@ var (
 	InternetGatewaySegments  = []string{"vpcs", "routers", "internetGateways"}
 	NetworkInterfaceSegments = []string{"networkInterfaces"}
 	SecurityGroupSegments    = []string{"securityGroups"}
-	SecurityRuleSegments     = []string{"securityGroups", "rules"}
+	SecurityRuleSegments     = []string{"securityGroups", "securityRules"}
 	ElasticIPSegments        = []string{"elasticIps"}
 	VPCPeeringSegments       = []string{"vpcPeerings"}
 )
