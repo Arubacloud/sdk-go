@@ -233,8 +233,19 @@ func TestNetworkV2_EndToEnd(t *testing.T) {
 	if _, err := n.ElasticIPs().Update(ctx, got.Disassociated()); err != nil {
 		t.Fatalf("eip update: %v", err)
 	}
+	if v, has := f.bodies["PUT "+eip.URI()]["properties"].(map[string]any)["association"]; !has || v != nil {
+		t.Errorf("disassociated EIP must send association: null, got %v (present %v)", v, has)
+	}
+	// Tags-only update: association omitted (unchanged).
+	got2, err := n.ElasticIPs().Get(ctx, URI(eip.URI()))
+	if err != nil {
+		t.Fatalf("eip get: %v", err)
+	}
+	if _, err := n.ElasticIPs().Update(ctx, got2.RetaggedAs("x")); err != nil {
+		t.Fatalf("eip update: %v", err)
+	}
 	if _, has := f.bodies["PUT "+eip.URI()]["properties"].(map[string]any)["association"]; has {
-		t.Error("disassociated EIP must not send association")
+		t.Error("tags-only update must omit association")
 	}
 	if _, err := n.VPCs().Update(ctx, vpc.RetaggedAs("prod", "v2")); err != nil {
 		t.Fatalf("vpc update: %v", err)

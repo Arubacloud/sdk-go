@@ -19,6 +19,7 @@ type ElasticIPV2 struct {
 
 	igwURI   string
 	nicURI   string
+	unlink   bool // Update sends "association": null
 	billing  *BillingPeriod
 	response *types.ElasticIPV2Response
 }
@@ -60,13 +61,15 @@ func (e *ElasticIPV2) ViaInternetGateway(igw Ref) *ElasticIPV2 {
 // AssociatedWith associates (or re-associates on Update) the IP with a V2 Network Interface.
 func (e *ElasticIPV2) AssociatedWith(nic Ref) *ElasticIPV2 {
 	if uri, ok := e.refURI("AssociatedWith", nic); ok {
-		e.nicURI = uri
+		e.nicURI, e.unlink = uri, false
 	}
 	return e
 }
 
-// Disassociated removes the association (on Update).
-func (e *ElasticIPV2) Disassociated() *ElasticIPV2 { e.nicURI = ""; return e }
+// Disassociated removes the association on Update: the request carries
+// "association": null. An Update that does not call AssociatedWith or
+// Disassociated leaves the association unchanged.
+func (e *ElasticIPV2) Disassociated() *ElasticIPV2 { e.nicURI, e.unlink = "", true; return e }
 
 // BilledBy sets the billing period (default Hour).
 func (e *ElasticIPV2) BilledBy(p BillingPeriod) *ElasticIPV2 { e.billing = &p; return e }
@@ -109,6 +112,8 @@ func (e *ElasticIPV2) toRequest() types.ElasticIPV2Request {
 	if e.nicURI != "" {
 		nic := refOf(e.nicURI)
 		props.Association = &types.ElasticIPV2AssociationCommon{Interface: &nic}
+	} else if e.unlink {
+		props.Disassociate = true
 	}
 	return types.ElasticIPV2Request{Metadata: e.toV2Metadata(), Properties: props}
 }
@@ -121,7 +126,7 @@ func (e *ElasticIPV2) fromResponse(resp *types.ElasticIPV2Response) {
 	e.hydrateMeta(&resp.Metadata, &resp.Status, resp.Properties.LinkedResources)
 	p := resp.Properties
 	e.igwURI = refPtrURI(p.InternetGateway)
-	e.nicURI = ""
+	e.nicURI, e.unlink = "", false
 	if p.Association != nil {
 		e.nicURI = refPtrURI(p.Association.Interface)
 	}

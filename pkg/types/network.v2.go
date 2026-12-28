@@ -1,5 +1,7 @@
 package types
 
+import "encoding/json"
+
 // Network V2 wire types (Aruba.Network, api-version=2.0).
 //
 // The V2 contract is a separate resource family from V1: resources are
@@ -358,6 +360,23 @@ type ElasticIPV2PropertiesRequest struct {
 	InternetGateway ReferenceResourceCommon       `json:"internetGateway"`
 	Association     *ElasticIPV2AssociationCommon `json:"association,omitempty"`
 	BillingPlan     *BillingPlanCommon            `json:"billingPlan,omitempty"`
+	// Disassociate sends "association": null (PUT only): the server reads an
+	// omitted association as unchanged and an explicit null as disassociate.
+	Disassociate bool `json:"-"`
+}
+
+// MarshalJSON writes "association": null when Disassociate is set and no
+// association is given; otherwise the default encoding (association omitted
+// when nil).
+func (p ElasticIPV2PropertiesRequest) MarshalJSON() ([]byte, error) {
+	type plain ElasticIPV2PropertiesRequest
+	if !p.Disassociate || p.Association != nil {
+		return json.Marshal(plain(p))
+	}
+	return json.Marshal(struct {
+		plain
+		Association *ElasticIPV2AssociationCommon `json:"association"`
+	}{plain: plain(p)})
 }
 
 type ElasticIPV2PropertiesResponse struct {
