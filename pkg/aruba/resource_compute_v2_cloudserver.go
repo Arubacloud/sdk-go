@@ -49,8 +49,8 @@ func buildComputeV2Client(rest *restclient.Client) ComputeV2Client {
 //		WithNetworkInterfaces(nic)
 //
 // Zone, boot volume, key pair and user data are fixed at creation; flavor and
-// network interfaces can change on Update. The interfaces stay when the server
-// is deleted.
+// network interfaces can change on Update, one change per request (see
+// UpdateCloudServerV2InSteps). The interfaces stay when the server is deleted.
 type CloudServerV2 struct {
 	networkV2Mixin
 
@@ -132,7 +132,9 @@ func (c *CloudServerV2) WithNetworkInterfaces(nics ...Ref) *CloudServerV2 {
 }
 
 // ReplaceNetworkInterfaces replaces the whole list (at least one): on Update
-// the new interfaces are connected and the removed ones disconnected.
+// the new interfaces are connected and the removed ones disconnected. The API
+// takes one interface added or removed per Update: use
+// UpdateCloudServerV2InSteps for more.
 func (c *CloudServerV2) ReplaceNetworkInterfaces(nics ...Ref) *CloudServerV2 {
 	c.nicURIs = nil
 	return c.WithNetworkInterfaces(nics...)

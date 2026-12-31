@@ -9,10 +9,12 @@ import (
 //
 // Depending on the API service, an element of the "errors" array uses either the
 // {"field", "message"} or the {"fieldName", "errorMessage"} keys; both are accepted when
-// unmarshalling. Marshalling always uses {"field", "message"}.
+// unmarshalling. Marshalling always uses {"field", "message"}. Some services add a machine-readable
+// code in "errorLabel" (e.g. "COMPUTE.FLAVOR.NOT_FOUND"), kept in Label.
 type ValidationError struct {
 	Field   string `json:"field,omitempty"`
 	Message string `json:"message,omitempty"`
+	Label   string `json:"errorLabel,omitempty"`
 }
 
 // UnmarshalJSON implements json.Unmarshaler, accepting both the {"field", "message"} and the
@@ -23,10 +25,12 @@ func (v *ValidationError) UnmarshalJSON(data []byte) error {
 		FieldName    string `json:"fieldName"`
 		Message      string `json:"message"`
 		ErrorMessage string `json:"errorMessage"`
+		ErrorLabel   string `json:"errorLabel"`
 	}
 	if err := json.Unmarshal(data, &aux); err != nil {
 		return err
 	}
+	v.Label = aux.ErrorLabel
 	v.Field = aux.Field
 	if v.Field == "" {
 		v.Field = aux.FieldName

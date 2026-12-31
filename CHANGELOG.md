@@ -37,6 +37,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   no V2 resource carries `description`. Fields still open in the V2 design are not exposed yet:
   `qosPolicy` (Elastic IP), writable `stateful` (Security Group), `remote.addressGroup` (rules),
   IPv6 subnets. **Experimental**: the contract can change until the V2 API is released.
+- **Cloud Server 2.0: one change per update** (`pkg/aruba`, `pkg/types`) — the Compute API accepts
+  one change to the properties of a Cloud Server per `Update` (one network interface added, removed
+  or replaced, or the flavor, or the billing period) and rejects more with 400 `MULTIPLE_CHANGES`;
+  name and tags can change together with any of them. `CloudServerV2Steps` splits a desired state
+  into single-change updates and `UpdateCloudServerV2InSteps` applies them in order, waiting for the
+  server between them and reporting each completed step. New predicates `IsMultipleChanges` and
+  `HasErrorLabel`; `ValidationError.Label` keeps the `errorLabel` code of the error body.
 
 ---
 

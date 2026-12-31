@@ -35,6 +35,9 @@ type fakeNetworkV2 struct {
 	items    map[string]map[string]any // uri -> resource
 	requests []string                  // "METHOD path?api-version"
 	bodies   map[string]map[string]any // "METHOD path" -> last body
+	// oneChange makes a Cloud Server PUT that changes more than one property fail with
+	// 400 MULTIPLE_CHANGES, as the Compute API does.
+	oneChange bool
 }
 
 func newFakeNetworkV2(t *testing.T) (*fakeNetworkV2, Client) {
@@ -131,6 +134,12 @@ func (f *fakeNetworkV2) handle(w http.ResponseWriter, r *http.Request) {
 			dbaasResponseShape(props)
 		}
 		if strings.Contains(path, "/cloudServers/") {
+			if f.oneChange && cloudServerChanges(it["properties"].(map[string]any), props) > 1 {
+				w.WriteHeader(http.StatusBadRequest)
+				fmt.Fprint(w, `{"status":400,"title":"One or more validation errors occurred.","errors":[`+
+					`{"errorLabel":"COMPUTE.CLOUD_SERVER.MULTIPLE_CHANGES","errorMessage":"Only one change at a time."}]}`)
+				return
+			}
 			cloudServerResponseShape(props)
 		}
 		it["properties"] = props
